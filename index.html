@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Biblioteca Digital Educacional: aulas e materiais gratuitos para estudantes.">
+
+    <title>Biblioteca Digital Educacional</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <div class="container">
+            <a href="index.html" class="logo">
+                Biblioteca<span>Digital</span>
+            </a>
+
+            <nav class="menu">
+                <a href="#inicio">Início</a>
+                <a href="#disciplinas">Disciplinas</a>
+                <a href="#sobre">Sobre</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="inicio" id="inicio">
+            <div class="container">
+                <p class="destaque">CONHECIMENTO GRATUITO PARA TODOS</p>
+
+                <h1>Aprender ficou mais <span>acessível.</span></h1>
+
+                <p class="descricao">
+                    Encontre aulas, conteúdos e materiais didáticos
+                    organizados para facilitar sua aprendizagem.
+                </p>
+
+                <a href="#disciplinas" class="botao">
+                    Explorar disciplinas
+                </a>
+            </div>
+        </section>
+
+        <section class="disciplinas container" id="disciplinas">
+            <div class="titulo-secao">
+                <p class="destaque">NOSSA BIBLIOTECA</p>
+                <h2>Explore as disciplinas</h2>
+                <p>Escolha uma área e encontre seus materiais de estudo.</p>
+            </div>
+
+            <div class="pesquisa">
+                <input
+                    type="search"
+                    id="campoPesquisa"
+                    placeholder="Pesquisar aulas e assuntos..."
+                    aria-label="Pesquisar aulas e assuntos"
+                >
+            </div>
+
+            <div class="grade-disciplinas" id="listaDisciplinas">
+                <p>Carregando disciplinas...</p>
+            </div>
+        </section>
+
+        <section class="sobre" id="sobre">
+            <div class="container">
+                <h2>Conhecimento que transforma</h2>
+                <p>
+                    Uma biblioteca digital dedicada ao compartilhamento
+                    gratuito de aulas e materiais educacionais.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="rodape">
+        <div class="container">
+            <p>Biblioteca Digital Educacional</p>
+            <p>Educação e conhecimento ao alcance de todos.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
