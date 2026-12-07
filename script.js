@@ -2,7 +2,7 @@
 // ==========================================
 // BIBLIOTECA DIGITAL DO PROFESSOR
 // Integração com Supabase
-// Navegação: Disciplinas -> Módulos
+// Navegação: Disciplinas -> Módulos -> Aulas
 // ==========================================
 
 const SUPABASE_URL = "https://ilmpunhtebhytfmxsbcc.supabase.co";
@@ -13,7 +13,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_st36ERhwYCyvv-kB_XMn7w_qsRGvDEo
 const listaDisciplinas = document.getElementById("listaDisciplinas");
 const campoPesquisa = document.getElementById("campoPesquisa");
 
-// Verifica a biblioteca do Supabase
+// Verifica o Supabase
 if (!window.supabase) {
 
     listaDisciplinas.textContent =
@@ -23,7 +23,6 @@ if (!window.supabase) {
 
 } else {
 
-    // Inicializa a conexão
     const supabaseClient = window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_PUBLISHABLE_KEY
@@ -31,34 +30,42 @@ if (!window.supabase) {
 
     window.supabaseClient = supabaseClient;
 
+    // Estados da navegação
     let disciplinas = [];
-
-    // Estado atual da navegação
     let disciplinaAtual = null;
+    let moduloAtual = null;
+    let aulaAtual = null;
 
-    // Área de navegação
+    // ==========================================
+    // ÁREA DE NAVEGAÇÃO
+    // ==========================================
+
     const navegacao = document.createElement("div");
     navegacao.className = "navegacao-biblioteca";
     navegacao.style.display = "none";
 
-    navegacao.innerHTML = `
-        <button type="button" id="botaoVoltar">
-            ← Voltar às disciplinas
-        </button>
-        <h2 id="tituloNavegacao"></h2>
-        <p id="descricaoNavegacao"></p>
-    `;
+    const botaoVoltar = document.createElement("button");
+    botaoVoltar.type = "button";
+    botaoVoltar.textContent = "← Voltar às disciplinas";
+
+    const tituloNavegacao = document.createElement("h2");
+    const descricaoNavegacao = document.createElement("p");
+
+    navegacao.append(
+        botaoVoltar,
+        tituloNavegacao,
+        descricaoNavegacao
+    );
 
     listaDisciplinas.parentElement.insertBefore(
         navegacao,
         listaDisciplinas
     );
 
-    const botaoVoltar = document.getElementById("botaoVoltar");
-    const tituloNavegacao = document.getElementById("tituloNavegacao");
-    const descricaoNavegacao = document.getElementById("descricaoNavegacao");
+    // ==========================================
+    // FUNÇÕES AUXILIARES
+    // ==========================================
 
-    // Ícones das disciplinas
     function obterIcone(nome) {
 
         const icones = {
@@ -71,7 +78,6 @@ if (!window.supabase) {
         return icones[nome] || "📚";
     }
 
-    // Normaliza textos para pesquisa
     function normalizarTexto(texto) {
 
         return String(texto || "")
@@ -81,7 +87,6 @@ if (!window.supabase) {
             .trim();
     }
 
-    // Cria cartões
     function criarCartao(iconeTexto, tituloTexto, descricaoTexto) {
 
         const cartao = document.createElement("article");
@@ -102,7 +107,23 @@ if (!window.supabase) {
         return cartao;
     }
 
-    // Exibe disciplinas
+    function atualizarCabecalho(titulo, descricao, textoBotao) {
+
+        navegacao.style.display = "block";
+
+        tituloNavegacao.textContent = titulo;
+        descricaoNavegacao.textContent = descricao;
+        botaoVoltar.textContent = textoBotao;
+
+        if (campoPesquisa) {
+            campoPesquisa.style.display = "none";
+        }
+    }
+
+    // ==========================================
+    // ETAPA 1 - DISCIPLINAS
+    // ==========================================
+
     function exibirDisciplinas(lista) {
 
         listaDisciplinas.replaceChildren();
@@ -126,41 +147,27 @@ if (!window.supabase) {
             );
 
             cartao.style.cursor = "pointer";
-            cartao.setAttribute("role", "button");
-            cartao.setAttribute("tabindex", "0");
 
             cartao.addEventListener("click", () => {
                 abrirDisciplina(disciplina);
             });
 
-            cartao.addEventListener("keydown", evento => {
-
-                if (evento.key === "Enter" || evento.key === " ") {
-                    evento.preventDefault();
-                    abrirDisciplina(disciplina);
-                }
-
-            });
-
             listaDisciplinas.appendChild(cartao);
+
         });
     }
 
-    // Abre uma disciplina e carrega seus módulos
     async function abrirDisciplina(disciplina) {
 
         disciplinaAtual = disciplina;
+        moduloAtual = null;
+        aulaAtual = null;
 
-        navegacao.style.display = "block";
-
-        tituloNavegacao.textContent = disciplina.nome;
-
-        descricaoNavegacao.textContent =
-            "Selecione um módulo para explorar os conteúdos.";
-
-        if (campoPesquisa) {
-            campoPesquisa.style.display = "none";
-        }
+        atualizarCabecalho(
+            disciplina.nome,
+            "Selecione um módulo para explorar os conteúdos.",
+            "← Voltar às disciplinas"
+        );
 
         listaDisciplinas.textContent = "Carregando módulos...";
 
@@ -173,28 +180,24 @@ if (!window.supabase) {
                 .eq("publicado", true)
                 .order("ordem", { ascending: true });
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             exibirModulos(data || []);
-
-            console.log(
-                "Módulos carregados:",
-                data
-            );
 
         } catch (erro) {
 
             console.error("Erro ao carregar módulos:", erro);
 
             listaDisciplinas.textContent =
-                "Não foi possível carregar os módulos. Verifique as permissões da tabela no Supabase.";
+                "Não foi possível carregar os módulos.";
 
         }
     }
 
-    // Exibe módulos da disciplina selecionada
+    // ==========================================
+    // ETAPA 2 - MÓDULOS
+    // ==========================================
+
     function exibirModulos(lista) {
 
         listaDisciplinas.replaceChildren();
@@ -213,73 +216,193 @@ if (!window.supabase) {
                 "📚",
                 modulo.titulo,
                 modulo.descricao ||
-                "Acesse os conteúdos deste módulo."
+                "Clique para visualizar as aulas deste módulo."
             );
+
+            cartao.style.cursor = "pointer";
+
+            cartao.addEventListener("click", () => {
+                abrirModulo(modulo);
+            });
 
             listaDisciplinas.appendChild(cartao);
 
         });
     }
 
-    // Volta para a lista de disciplinas
-    function voltarDisciplinas() {
+    async function abrirModulo(modulo) {
 
-        disciplinaAtual = null;
+        moduloAtual = modulo;
+        aulaAtual = null;
 
-        navegacao.style.display = "none";
+        atualizarCabecalho(
+            modulo.titulo,
+            "Aulas disponíveis neste módulo.",
+            "← Voltar aos módulos"
+        );
 
-        if (campoPesquisa) {
-            campoPesquisa.style.display = "";
-            campoPesquisa.value = "";
-        }
-
-        exibirDisciplinas(disciplinas);
-    }
-
-    botaoVoltar.addEventListener("click", voltarDisciplinas);
-
-    // Carrega disciplinas do Supabase
-    async function carregarDisciplinas() {
-
-        listaDisciplinas.textContent =
-            "Carregando disciplinas...";
+        listaDisciplinas.textContent = "Carregando aulas...";
 
         try {
 
             const { data, error } = await supabaseClient
-                .from("disciplinas")
+                .from("aulas")
                 .select("*")
-                .eq("publicada", true)
+                .eq("modulo_id", modulo.id)
+                .eq("publicado", true)
                 .order("ordem", { ascending: true });
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
-            disciplinas = data || [];
-
-            exibirDisciplinas(disciplinas);
-
-            console.log("Disciplinas carregadas:", disciplinas);
+            exibirAulas(data || []);
 
         } catch (erro) {
 
-            console.error("Erro ao carregar disciplinas:", erro);
+            console.error("Erro ao carregar aulas:", erro);
 
             listaDisciplinas.textContent =
-                "Não foi possível carregar as disciplinas. Verifique a conexão e as permissões.";
+                "Não foi possível carregar as aulas. Verifique as permissões da tabela no Supabase.";
 
         }
     }
 
-    // Pesquisa de disciplinas
+    // ==========================================
+    // ETAPA 3 - AULAS
+    // ==========================================
+
+    function exibirAulas(lista) {
+
+        listaDisciplinas.replaceChildren();
+
+        if (lista.length === 0) {
+
+            listaDisciplinas.textContent =
+                "Ainda não existem aulas publicadas neste módulo.";
+
+            return;
+        }
+
+        lista.forEach(aula => {
+
+            const cartao = criarCartao(
+                "📖",
+                aula.titulo,
+                aula.resumo || "Clique para ler esta aula."
+            );
+
+            cartao.style.cursor = "pointer";
+
+            cartao.addEventListener("click", () => {
+                abrirAula(aula);
+            });
+
+            listaDisciplinas.appendChild(cartao);
+
+        });
+    }
+
+    // ==========================================
+    // ETAPA 4 - LEITURA DA AULA
+    // ==========================================
+
+    function abrirAula(aula) {
+
+        aulaAtual = aula;
+
+        atualizarCabecalho(
+            moduloAtual.titulo,
+            "Você está visualizando uma aula deste módulo.",
+            "← Voltar às aulas"
+        );
+
+        listaDisciplinas.replaceChildren();
+
+        const artigo = document.createElement("article");
+        artigo.className = "conteudo-aula";
+
+        const titulo = document.createElement("h2");
+        titulo.textContent = aula.titulo;
+
+        const resumo = document.createElement("p");
+        resumo.className = "resumo-aula";
+        resumo.textContent = aula.resumo || "";
+
+        const conteudo = document.createElement("div");
+        conteudo.className = "texto-aula";
+
+        conteudo.textContent =
+            aula.conteudo || "Esta aula ainda não possui conteúdo.";
+
+        conteudo.style.whiteSpace = "pre-wrap";
+        conteudo.style.lineHeight = "1.8";
+
+        artigo.append(titulo);
+
+        if (aula.resumo) {
+            artigo.appendChild(resumo);
+        }
+
+        artigo.appendChild(conteudo);
+
+        listaDisciplinas.appendChild(artigo);
+
+    }
+
+    // ==========================================
+    // BOTÃO VOLTAR
+    // ==========================================
+
+    function voltar() {
+
+        if (aulaAtual) {
+
+            aulaAtual = null;
+
+            abrirModulo(moduloAtual);
+
+            return;
+        }
+
+        if (moduloAtual) {
+
+            moduloAtual = null;
+
+            abrirDisciplina(disciplinaAtual);
+
+            return;
+        }
+
+        if (disciplinaAtual) {
+
+            disciplinaAtual = null;
+
+            navegacao.style.display = "none";
+
+            if (campoPesquisa) {
+                campoPesquisa.style.display = "";
+                campoPesquisa.value = "";
+            }
+
+            exibirDisciplinas(disciplinas);
+
+        }
+    }
+
+    botaoVoltar.addEventListener("click", voltar);
+
+    // ==========================================
+    // PESQUISA
+    // ==========================================
+
     if (campoPesquisa) {
 
         campoPesquisa.addEventListener("input", () => {
 
             if (disciplinaAtual) return;
 
-            const pesquisa = normalizarTexto(campoPesquisa.value);
+            const pesquisa = normalizarTexto(
+                campoPesquisa.value
+            );
 
             const resultado = disciplinas.filter(disciplina => {
 
@@ -300,7 +423,41 @@ if (!window.supabase) {
         });
     }
 
-    // Inicializa
+    // ==========================================
+    // CARREGAMENTO INICIAL
+    // ==========================================
+
+    async function carregarDisciplinas() {
+
+        listaDisciplinas.textContent =
+            "Carregando disciplinas...";
+
+        try {
+
+            const { data, error } = await supabaseClient
+                .from("disciplinas")
+                .select("*")
+                .eq("publicada", true)
+                .order("ordem", { ascending: true });
+
+            if (error) throw error;
+
+            disciplinas = data || [];
+
+            exibirDisciplinas(disciplinas);
+
+            console.log("Disciplinas carregadas:", disciplinas);
+
+        } catch (erro) {
+
+            console.error("Erro ao carregar disciplinas:", erro);
+
+            listaDisciplinas.textContent =
+                "Não foi possível carregar as disciplinas.";
+
+        }
+    }
+
     carregarDisciplinas();
 
 }
