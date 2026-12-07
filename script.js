@@ -100,7 +100,7 @@ if (!window.supabase) {
             const { data, error } = await supabaseClient
                 .from("disciplinas")
                 .select("*")
-                .eq("publicado", true)
+                .eq("publicada", true)
                 .order("ordem", { ascending: true });
 
             if (error) {
