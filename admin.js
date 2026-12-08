@@ -219,7 +219,7 @@ listaDisciplinasAdmin.addEventListener("click", async (event) => {
 async function editarDisciplina(id) {
   const { data, error } = await supabaseAdmin
     .from("disciplinas")
-    .select('id, nome, "descrição", url_da_imagem, ordem, publicada')
+    .select("id, nome, descricao, url_da_imagem, ordem, publicada")
     .eq("id", id)
     .single();
 
@@ -231,7 +231,7 @@ async function editarDisciplina(id) {
   document.getElementById("disciplinaId").value = data.id;
   document.getElementById("nomeDisciplina").value = data.nome || "";
   document.getElementById("descricaoDisciplina").value =
-    data["descrição"] || "";
+    data.descricao || "";
   document.getElementById("ordemDisciplina").value = data.ordem ?? 0;
   document.getElementById("publicadaDisciplina").checked = data.publicada;
 
@@ -301,7 +301,7 @@ formDisciplina.addEventListener("submit", async (event) => {
 
   const disciplina = {
     nome,
-    "descrição": descricao,
+    "descricao": descricao,
     ordem,
     publicada
   };
