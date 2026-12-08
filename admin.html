@@ -58,7 +58,9 @@
     <div class="admin-card">
       <h3>📚 Disciplinas</h3>
       <p>Cadastrar e editar disciplinas e capas.</p>
-      <button class="admin-button">Gerenciar</button>
+      <button id="btnGerenciarDisciplinas" class="admin-button">
+  Gerenciar
+</button>
     </div>
 
     <div class="admin-card">
@@ -82,6 +84,83 @@
   </div>
 
 </section>
+<section id="gerenciarDisciplinas" style="display: none;">
+
+  <div class="admin-topo">
+    <div>
+      <h2>Gerenciar disciplinas</h2>
+      <p>Cadastre, edite e organize suas disciplinas.</p>
+    </div>
+
+    <button id="btnVoltarDashboard" class="admin-button">
+      ← Voltar ao painel
+    </button>
+  </div>
+
+  <button id="btnNovaDisciplina" class="admin-button">
+    + Nova disciplina
+  </button>
+
+  <div id="formularioDisciplina" style="display: none;">
+
+    <h3 id="tituloFormularioDisciplina">Cadastrar disciplina</h3>
+
+    <form id="formDisciplina" class="admin-formulario">
+
+      <input type="hidden" id="disciplinaId">
+
+      <label for="nomeDisciplina">Nome da disciplina</label>
+      <input
+        type="text"
+        id="nomeDisciplina"
+        placeholder="Ex.: Biologia"
+        required
+      >
+
+      <label for="descricaoDisciplina">Descrição</label>
+      <textarea
+        id="descricaoDisciplina"
+        placeholder="Descreva a disciplina"
+      ></textarea>
+
+      <label for="imagemDisciplina">Imagem de capa</label>
+      <input
+        type="file"
+        id="imagemDisciplina"
+        accept="image/*"
+      >
+
+      <div id="previewImagemDisciplina"></div>
+
+      <label for="ordemDisciplina">Ordem de exibição</label>
+      <input
+        type="number"
+        id="ordemDisciplina"
+        value="0"
+      >
+
+      <label>
+        <input type="checkbox" id="publicadaDisciplina" checked>
+        Disciplina publicada
+      </label>
+
+      <button type="submit" class="admin-button">
+        Salvar disciplina
+      </button>
+
+      <button type="button" id="btnCancelarDisciplina">
+        Cancelar
+      </button>
+
+      <p id="mensagemDisciplina"></p>
+
+    </form>
+  </div>
+
+  <div id="listaDisciplinasAdmin" class="admin-lista"></div>
+
+</section>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
