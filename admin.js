@@ -151,7 +151,7 @@ async function carregarDisciplinas() {
 
   const { data, error } = await supabaseAdmin
     .from("disciplinas")
-    .select('id, nome, "descrição", url_da_imagem, ordem, publicada')
+    .select('id, nome, "descricao", url_da_imagem, ordem, publicada')
     .order("ordem", { ascending: true });
 
   if (error) {
@@ -177,7 +177,7 @@ async function carregarDisciplinas() {
         ${imagem}
         <div>
           <h3>${escaparHTML(disciplina.nome)}</h3>
-          <p>${escaparHTML(disciplina.descricao || "Sem descrição")}</p>
+          <p>${escaparHTML(disciplina.descricao || "Sem descricao")}</p>
           <p>Ordem: ${escaparHTML(disciplina.ordem)}</p>
           <p>Status: ${disciplina.publicada ? "Publicada" : "Não publicada"}</p>
 
