@@ -166,8 +166,8 @@ async function carregarDisciplinas() {
   }
 
   listaDisciplinasAdmin.innerHTML = data.map((disciplina) => {
-    const imagem = disciplina.url_da_imagem
-      ? `<img src="${escaparHTML(disciplina.url_da_imagem)}"
+    const imagem = disciplina.imagem_url
+      ? `<img src="${escaparHTML(disciplina.imagem_url)}"
           alt="${escaparHTML(disciplina.nome)}"
           style="width:100px;height:70px;object-fit:cover;border-radius:8px;">`
       : "<p>Sem capa</p>";
@@ -219,7 +219,7 @@ listaDisciplinasAdmin.addEventListener("click", async (event) => {
 async function editarDisciplina(id) {
   const { data, error } = await supabaseAdmin
     .from("disciplinas")
-    .select("id, nome, descricao, url_da_imagem, ordem, publicada")
+    .select("id, nome, descricao, imagem_url, ordem, publicada")
     .eq("id", id)
     .single();
 
@@ -238,8 +238,8 @@ async function editarDisciplina(id) {
   document.getElementById("imagemDisciplina").value = "";
 
   document.getElementById("previewImagemDisciplina").innerHTML =
-    data.url_da_imagem
-      ? `<img src="${escaparHTML(data.url_da_imagem)}"
+    data.imagem_url
+      ? `<img src="${escaparHTML(data.imagem_url)}"
           alt="Capa atual"
           style="width:150px;border-radius:8px;">`
       : "";
@@ -307,7 +307,7 @@ formDisciplina.addEventListener("submit", async (event) => {
 };
 
   if (urlImagem) {
-    disciplina.url_da_imagem = urlImagem;
+    disciplina.imagem_url = urlImagem;
   }
 
   let resultado;
