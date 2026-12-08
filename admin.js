@@ -388,4 +388,241 @@ async function excluirDisciplina(id) {
 }
 
 // Verifica se já existe uma sessão ativa
+
+// Carrega as disciplinas no campo de seleção dos módulos
+async function carregarDisciplinasNoSelect() {
+  const campo = document.getElementById("disciplinaModulo");
+
+  campo.innerHTML = '<option value="">Carregando disciplinas...</option>';
+
+  const { data, error } = await supabaseAdmin
+    .from("disciplinas")
+    .select("id, nome")
+    .order("ordem", { ascending: true });
+
+  if (error) {
+    campo.innerHTML = '<option value="">Erro ao carregar disciplinas</option>';
+    mensagemModulo.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  campo.innerHTML = '<option value="">Selecione uma disciplina</option>';
+
+  data.forEach((disciplina) => {
+    campo.innerHTML += `
+      <option value="${escaparHTML(disciplina.id)}">
+        ${escaparHTML(disciplina.nome)}
+      </option>
+    `;
+  });
+}
+
+// Carrega os módulos cadastrados
+async function carregarModulos() {
+  listaModulosAdmin.innerHTML = "<p>Carregando módulos...</p>";
+
+  const { data: modulos, error } = await supabaseAdmin
+    .from("modulos")
+    .select("id, disciplina_id, titulo, descricao, ordem, publicado")
+    .order("ordem", { ascending: true });
+
+  if (error) {
+    listaModulosAdmin.innerHTML =
+      "<p>Erro ao carregar módulos: " + escaparHTML(error.message) + "</p>";
+    return;
+  }
+
+  const { data: disciplinas, error: erroDisciplinas } = await supabaseAdmin
+    .from("disciplinas")
+    .select("id, nome");
+
+  if (erroDisciplinas) {
+    listaModulosAdmin.innerHTML =
+      "<p>Erro ao carregar disciplinas: " +
+      escaparHTML(erroDisciplinas.message) + "</p>";
+    return;
+  }
+
+  if (!modulos || modulos.length === 0) {
+    listaModulosAdmin.innerHTML = "<p>Nenhum módulo cadastrado.</p>";
+    return;
+  }
+
+  const nomesDisciplinas = {};
+
+  disciplinas.forEach((disciplina) => {
+    nomesDisciplinas[disciplina.id] = disciplina.nome;
+  });
+
+  listaModulosAdmin.innerHTML = modulos.map((modulo) => `
+    <div class="admin-item">
+      <div>
+        <h3>${escaparHTML(modulo.titulo)}</h3>
+        <p>Disciplina: ${escaparHTML(
+          nomesDisciplinas[modulo.disciplina_id] || "Não encontrada"
+        )}</p>
+        <p>${escaparHTML(modulo.descricao || "Sem descrição")}</p>
+        <p>Ordem: ${escaparHTML(modulo.ordem)}</p>
+        <p>Status: ${modulo.publicado ? "Publicado" : "Não publicado"}</p>
+
+        <button class="admin-button"
+          data-acao="editar"
+          data-id="${escaparHTML(modulo.id)}">
+          Editar
+        </button>
+
+        <button class="admin-button"
+          data-acao="excluir"
+          data-id="${escaparHTML(modulo.id)}">
+          Excluir
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// Prepara o formulário para cadastrar um novo módulo
+btnNovoModulo.addEventListener("click", async () => {
+  formModulo.reset();
+
+  document.getElementById("moduloId").value = "";
+  document.getElementById("ordemModulo").value = "0";
+  document.getElementById("publicadoModulo").checked = true;
+
+  document.getElementById("tituloFormularioModulo").textContent =
+    "Cadastrar módulo";
+
+  mensagemModulo.textContent = "";
+  formularioModulo.style.display = "block";
+
+  await carregarDisciplinasNoSelect();
+});
+
+// Cancela o formulário de módulos
+document.getElementById("btnCancelarModulo").addEventListener("click", () => {
+  formularioModulo.style.display = "none";
+  formModulo.reset();
+  mensagemModulo.textContent = "";
+});
+
+// Salva um módulo novo ou atualiza um existente
+formModulo.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  mensagemModulo.textContent = "Salvando módulo...";
+
+  const id = document.getElementById("moduloId").value;
+  const disciplina_id = document.getElementById("disciplinaModulo").value;
+  const titulo = document.getElementById("tituloModulo").value.trim();
+  const descricao = document.getElementById("descricaoModulo").value.trim();
+  const ordem = Number(document.getElementById("ordemModulo").value) || 0;
+  const publicado = document.getElementById("publicadoModulo").checked;
+
+  const modulo = {
+    disciplina_id,
+    titulo,
+    descricao,
+    ordem,
+    publicado
+  };
+
+  let resultado;
+
+  if (id) {
+    resultado = await supabaseAdmin
+      .from("modulos")
+      .update(modulo)
+      .eq("id", id);
+  } else {
+    resultado = await supabaseAdmin
+      .from("modulos")
+      .insert([modulo]);
+  }
+
+  if (resultado.error) {
+    mensagemModulo.textContent =
+      "Erro ao salvar módulo: " + resultado.error.message;
+    return;
+  }
+
+  mensagemModulo.textContent = "Módulo salvo com sucesso!";
+
+  formModulo.reset();
+  document.getElementById("moduloId").value = "";
+  formularioModulo.style.display = "none";
+
+  await carregarModulos();
+});
+
+// Identifica os botões de editar e excluir módulos
+listaModulosAdmin.addEventListener("click", async (event) => {
+  const botao = event.target.closest("button[data-acao]");
+
+  if (!botao) return;
+
+  const id = botao.dataset.id;
+
+  if (botao.dataset.acao === "editar") {
+    await editarModulo(id);
+  }
+
+  if (botao.dataset.acao === "excluir") {
+    await excluirModulo(id);
+  }
+});
+
+// Carrega os dados de um módulo para edição
+async function editarModulo(id) {
+  const { data, error } = await supabaseAdmin
+    .from("modulos")
+    .select("id, disciplina_id, titulo, descricao, ordem, publicado")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    alert("Não foi possível carregar o módulo: " + error.message);
+    return;
+  }
+
+  await carregarDisciplinasNoSelect();
+
+  document.getElementById("moduloId").value = data.id;
+  document.getElementById("disciplinaModulo").value = data.disciplina_id;
+  document.getElementById("tituloModulo").value = data.titulo || "";
+  document.getElementById("descricaoModulo").value = data.descricao || "";
+  document.getElementById("ordemModulo").value = data.ordem ?? 0;
+  document.getElementById("publicadoModulo").checked = data.publicado;
+
+  document.getElementById("tituloFormularioModulo").textContent =
+    "Editar módulo";
+
+  mensagemModulo.textContent = "";
+  formularioModulo.style.display = "block";
+
+  formularioModulo.scrollIntoView({ behavior: "smooth" });
+}
+
+// Exclui um módulo
+async function excluirModulo(id) {
+  const confirmar = confirm(
+    "Tem certeza de que deseja excluir este módulo?"
+  );
+
+  if (!confirmar) return;
+
+  const { error } = await supabaseAdmin
+    .from("modulos")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Erro ao excluir módulo: " + error.message);
+    return;
+  }
+
+  alert("Módulo excluído com sucesso!");
+
+  await carregarModulos();
+}
+
 verificarSessao();
