@@ -26,6 +26,15 @@ const formularioDisciplina = document.getElementById("formularioDisciplina");
 const formDisciplina = document.getElementById("formDisciplina");
 const listaDisciplinasAdmin = document.getElementById("listaDisciplinasAdmin");
 const mensagemDisciplina = document.getElementById("mensagemDisciplina");
+// Elementos de gerenciamento de módulos
+const gerenciarModulos = document.getElementById("gerenciarModulos");
+const btnGerenciarModulos = document.getElementById("btnGerenciarModulos");
+const btnVoltarModulos = document.getElementById("btnVoltarModulos");
+
+const formularioModulo = document.getElementById("formularioModulo");
+const formModulo = document.getElementById("formModulo");
+const listaModulosAdmin = document.getElementById("listaModulosAdmin");
+const mensagemModulo = document.getElementById("mensagemModulo");
 
 // Verifica se o usuário é administrador
 function verificarAdministrador(user) {
