@@ -35,7 +35,7 @@ const formularioModulo = document.getElementById("formularioModulo");
 const formModulo = document.getElementById("formModulo");
 const listaModulosAdmin = document.getElementById("listaModulosAdmin");
 const mensagemModulo = document.getElementById("mensagemModulo");
-
+const btnNovoModulo = document.getElementById("btnNovoModulo");
 // Verifica se o usuário é administrador
 function verificarAdministrador(user) {
   return user?.app_metadata?.role === "admin";
