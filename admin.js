@@ -124,7 +124,19 @@ btnVoltarDashboard.addEventListener("click", () => {
   dashboardAdmin.style.display = "block";
   formularioDisciplina.style.display = "none";
 });
+// Abre o gerenciamento de módulos
+btnGerenciarModulos.addEventListener("click", async () => {
+  dashboardAdmin.style.display = "none";
+  gerenciarModulos.style.display = "block";
+  await carregarModulos();
+});
 
+// Volta do gerenciamento de módulos ao painel
+btnVoltarModulos.addEventListener("click", () => {
+  gerenciarModulos.style.display = "none";
+  dashboardAdmin.style.display = "block";
+  formularioModulo.style.display = "none";
+});
 // Prepara formulário para nova disciplina
 btnNovaDisciplina.addEventListener("click", () => {
   formDisciplina.reset();
