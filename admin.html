@@ -160,6 +160,79 @@
   <div id="listaDisciplinasAdmin" class="admin-lista"></div>
 
 </section>
+<section id="gerenciarModulos" style="display: none;">
+
+  <div class="admin-topo">
+    <div>
+      <h2>Gerenciar módulos</h2>
+      <p>Cadastre, edite e organize os módulos de cada disciplina.</p>
+    </div>
+
+    <button id="btnVoltarModulos" class="admin-button">
+      ← Voltar ao painel
+    </button>
+  </div>
+
+  <button id="btnNovoModulo" class="admin-button">
+    + Novo módulo
+  </button>
+
+  <div id="formularioModulo" style="display: none;">
+
+    <h3 id="tituloFormularioModulo">Cadastrar módulo</h3>
+
+    <form id="formModulo" class="admin-formulario">
+
+      <input type="hidden" id="moduloId">
+
+      <label for="disciplinaModulo">Disciplina</label>
+      <select id="disciplinaModulo" required>
+        <option value="">Selecione uma disciplina</option>
+      </select>
+
+      <label for="tituloModulo">Título do módulo</label>
+      <input
+        type="text"
+        id="tituloModulo"
+        placeholder="Ex.: Citologia"
+        required
+      >
+
+      <label for="descricaoModulo">Descrição</label>
+      <textarea
+        id="descricaoModulo"
+        placeholder="Descreva o módulo"
+      ></textarea>
+
+      <label for="ordemModulo">Ordem de exibição</label>
+      <input
+        type="number"
+        id="ordemModulo"
+        value="0"
+      >
+
+      <label>
+        <input type="checkbox" id="publicadoModulo" checked>
+        Módulo publicado
+      </label>
+
+      <button type="submit" class="admin-button">
+        Salvar módulo
+      </button>
+
+      <button type="button" id="btnCancelarModulo">
+        Cancelar
+      </button>
+
+      <p id="mensagemModulo"></p>
+
+    </form>
+  </div>
+
+  <div id="listaModulosAdmin" class="admin-lista"></div>
+
+</section>
+
 
   </main>
 
