@@ -1,7 +1,7 @@
 
 const SUPABASE_URL = "https://ilmpunhtebhytfmxsbcc.supabase.co";
 
-// Use aqui a mesma chave sb_publishable_ que já está no seu script.js
+// Mantenha aqui sua chave pública sb_publishable_
 const SUPABASE_KEY = "sb_publishable_st36ERhwYCyvv-kB_XMn7w_qsRGvDEo";
 
 const supabaseAdmin = window.supabase.createClient(
@@ -10,8 +10,42 @@ const supabaseAdmin = window.supabase.createClient(
 );
 
 const formLogin = document.getElementById("formLogin");
+const loginAdmin = document.getElementById("loginAdmin");
+const dashboardAdmin = document.getElementById("dashboardAdmin");
 const mensagemLogin = document.getElementById("mensagemLogin");
+const btnSair = document.getElementById("btnSair");
 
+// Verifica se o usuário é administrador
+function verificarAdministrador(user) {
+  return user?.app_metadata?.role === "admin";
+}
+
+// Mostra o painel
+function mostrarPainel() {
+  loginAdmin.style.display = "none";
+  dashboardAdmin.style.display = "block";
+}
+
+// Mostra o login
+function mostrarLogin() {
+  dashboardAdmin.style.display = "none";
+  loginAdmin.style.display = "block";
+}
+
+// Verifica a sessão atual
+async function verificarSessao() {
+  const { data, error } = await supabaseAdmin.auth.getUser();
+
+  if (error || !data.user || !verificarAdministrador(data.user)) {
+    await supabaseAdmin.auth.signOut();
+    mostrarLogin();
+    return;
+  }
+
+  mostrarPainel();
+}
+
+// Realiza o login
 formLogin.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -21,7 +55,7 @@ formLogin.addEventListener("submit", async (event) => {
   mensagemLogin.textContent = "Verificando acesso...";
 
   const { data, error } = await supabaseAdmin.auth.signInWithPassword({
-    email: email,
+    email,
     password: senha
   });
 
@@ -30,7 +64,23 @@ formLogin.addEventListener("submit", async (event) => {
     return;
   }
 
-  mensagemLogin.textContent = "Login realizado com sucesso!";
+  if (!verificarAdministrador(data.user)) {
+    await supabaseAdmin.auth.signOut();
+    mensagemLogin.textContent = "Esta conta não possui permissão administrativa.";
+    return;
+  }
 
-  console.log("Administrador autenticado:", data.user.email);
+  mensagemLogin.textContent = "";
+  mostrarPainel();
+  formLogin.reset();
 });
+
+// Encerra a sessão
+btnSair.addEventListener("click", async () => {
+  await supabaseAdmin.auth.signOut();
+  mostrarLogin();
+  mensagemLogin.textContent = "Sessão encerrada.";
+});
+
+// Verifica se já existe uma sessão ativa
+verificarSessao();
