@@ -5,7 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Painel Administrativo | Biblioteca Digital</title>
-  <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
 </head>
 <body>
 
@@ -39,6 +40,48 @@
         <p id="mensagemLogin"></p>
       </form>
     </section>
+    <section id="dashboardAdmin" style="display: none;">
+
+  <div class="admin-topo">
+    <div>
+      <h2>Painel de gerenciamento</h2>
+      <p>Bem-vindo à administração da Biblioteca Digital.</p>
+    </div>
+
+    <button id="btnSair" class="admin-button">
+      Sair
+    </button>
+  </div>
+
+  <div class="admin-menu">
+
+    <div class="admin-card">
+      <h3>📚 Disciplinas</h3>
+      <p>Cadastrar e editar disciplinas e capas.</p>
+      <button class="admin-button">Gerenciar</button>
+    </div>
+
+    <div class="admin-card">
+      <h3>📂 Módulos</h3>
+      <p>Organizar os módulos de cada disciplina.</p>
+      <button class="admin-button">Gerenciar</button>
+    </div>
+
+    <div class="admin-card">
+      <h3>📝 Aulas</h3>
+      <p>Cadastrar conteúdos e imagens das aulas.</p>
+      <button class="admin-button">Gerenciar</button>
+    </div>
+
+    <div class="admin-card">
+      <h3>📄 Materiais</h3>
+      <p>Enviar e organizar arquivos PDF.</p>
+      <button class="admin-button">Gerenciar</button>
+    </div>
+
+  </div>
+
+</section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
