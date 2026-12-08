@@ -237,6 +237,96 @@
   <div id="listaModulosAdmin" class="admin-lista"></div>
 
 </section>
+<section id="gerenciarAulas" style="display: none;">
+
+  <div class="admin-topo">
+    <div>
+      <h2>Gerenciar aulas</h2>
+      <p>Cadastre, edite e organize as aulas dos módulos.</p>
+    </div>
+
+    <button id="btnVoltarAulas" class="admin-button">
+      ← Voltar ao painel
+    </button>
+  </div>
+
+  <button id="btnNovaAula" class="admin-button">
+    + Nova aula
+  </button>
+
+  <div id="formularioAula" style="display: none;">
+
+    <h3 id="tituloFormularioAula">Cadastrar aula</h3>
+
+    <form id="formAula" class="admin-formulario">
+
+      <input type="hidden" id="aulaId">
+
+      <label for="moduloAula">Módulo</label>
+      <select id="moduloAula" required>
+        <option value="">Selecione um módulo</option>
+      </select>
+
+      <label for="tituloAula">Título da aula</label>
+      <input
+        type="text"
+        id="tituloAula"
+        placeholder="Ex.: Introdução à Citologia"
+        required
+      >
+
+      <label for="resumoAula">Resumo da aula</label>
+      <textarea
+        id="resumoAula"
+        placeholder="Escreva um breve resumo da aula"
+      ></textarea>
+
+      <label for="conteudoAula">Conteúdo da aula</label>
+      <textarea
+        id="conteudoAula"
+        rows="12"
+        placeholder="Digite o conteúdo completo da aula"
+        required
+      ></textarea>
+
+      <label for="imagemAula">Imagem de capa (opcional)</label>
+      <input
+        type="file"
+        id="imagemAula"
+        accept="image/*"
+      >
+
+      <div id="previewImagemAula"></div>
+
+      <label for="ordemAula">Ordem de exibição</label>
+      <input
+        type="number"
+        id="ordemAula"
+        value="0"
+      >
+
+      <label>
+        <input type="checkbox" id="publicadoAula" checked>
+        Aula publicada
+      </label>
+
+      <button type="submit" class="admin-button">
+        Salvar aula
+      </button>
+
+      <button type="button" id="btnCancelarAula">
+        Cancelar
+      </button>
+
+      <p id="mensagemAula"></p>
+
+    </form>
+  </div>
+
+  <div id="listaAulasAdmin" class="admin-lista"></div>
+
+</section>
+
 
 
   </main>
