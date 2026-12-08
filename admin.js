@@ -57,6 +57,7 @@ function mostrarPainel() {
   dashboardAdmin.style.display = "block";
   gerenciarDisciplinas.style.display = "none";
   gerenciarModulos.style.display = "none";
+  gerenciarAulas.style.display = "none";
 }
 
 // Mostra o login
@@ -64,9 +65,11 @@ function mostrarLogin() {
   dashboardAdmin.style.display = "none";
   gerenciarDisciplinas.style.display = "none";
   gerenciarModulos.style.display = "none";
+  gerenciarAulas.style.display = "none";
 
   formularioDisciplina.style.display = "none";
   formularioModulo.style.display = "none";
+  formularioAula.style.display = "none";
 
   loginAdmin.style.display = "block";
 }
@@ -146,6 +149,19 @@ btnVoltarModulos.addEventListener("click", () => {
   gerenciarModulos.style.display = "none";
   dashboardAdmin.style.display = "block";
   formularioModulo.style.display = "none";
+});
+// Abre o gerenciamento de aulas
+btnGerenciarAulas.addEventListener("click", () => {
+  dashboardAdmin.style.display = "none";
+  gerenciarAulas.style.display = "block";
+  formularioAula.style.display = "none";
+});
+
+// Volta do gerenciamento de aulas ao painel
+btnVoltarAulas.addEventListener("click", () => {
+  gerenciarAulas.style.display = "none";
+  dashboardAdmin.style.display = "block";
+  formularioAula.style.display = "none";
 });
 // Prepara formulário para nova disciplina
 btnNovaDisciplina.addEventListener("click", () => {
