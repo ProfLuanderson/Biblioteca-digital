@@ -9,11 +9,23 @@ const supabaseAdmin = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+// Elementos de autenticação
 const formLogin = document.getElementById("formLogin");
 const loginAdmin = document.getElementById("loginAdmin");
 const dashboardAdmin = document.getElementById("dashboardAdmin");
 const mensagemLogin = document.getElementById("mensagemLogin");
 const btnSair = document.getElementById("btnSair");
+
+// Elementos de gerenciamento de disciplinas
+const gerenciarDisciplinas = document.getElementById("gerenciarDisciplinas");
+const btnGerenciarDisciplinas = document.getElementById("btnGerenciarDisciplinas");
+const btnVoltarDashboard = document.getElementById("btnVoltarDashboard");
+const btnNovaDisciplina = document.getElementById("btnNovaDisciplina");
+
+const formularioDisciplina = document.getElementById("formularioDisciplina");
+const formDisciplina = document.getElementById("formDisciplina");
+const listaDisciplinasAdmin = document.getElementById("listaDisciplinasAdmin");
+const mensagemDisciplina = document.getElementById("mensagemDisciplina");
 
 // Verifica se o usuário é administrador
 function verificarAdministrador(user) {
@@ -24,11 +36,14 @@ function verificarAdministrador(user) {
 function mostrarPainel() {
   loginAdmin.style.display = "none";
   dashboardAdmin.style.display = "block";
+  gerenciarDisciplinas.style.display = "none";
 }
 
 // Mostra o login
 function mostrarLogin() {
   dashboardAdmin.style.display = "none";
+  gerenciarDisciplinas.style.display = "none";
+  formularioDisciplina.style.display = "none";
   loginAdmin.style.display = "block";
 }
 
@@ -81,6 +96,270 @@ btnSair.addEventListener("click", async () => {
   mostrarLogin();
   mensagemLogin.textContent = "Sessão encerrada.";
 });
+
+// Abre o gerenciamento de disciplinas
+btnGerenciarDisciplinas.addEventListener("click", async () => {
+  dashboardAdmin.style.display = "none";
+  gerenciarDisciplinas.style.display = "block";
+  await carregarDisciplinas();
+});
+
+// Volta ao painel principal
+btnVoltarDashboard.addEventListener("click", () => {
+  gerenciarDisciplinas.style.display = "none";
+  dashboardAdmin.style.display = "block";
+  formularioDisciplina.style.display = "none";
+});
+
+// Prepara formulário para nova disciplina
+btnNovaDisciplina.addEventListener("click", () => {
+  formDisciplina.reset();
+
+  document.getElementById("disciplinaId").value = "";
+  document.getElementById("ordemDisciplina").value = "0";
+  document.getElementById("publicadaDisciplina").checked = true;
+  document.getElementById("previewImagemDisciplina").innerHTML = "";
+
+  document.getElementById("tituloFormularioDisciplina").textContent =
+    "Cadastrar disciplina";
+
+  mensagemDisciplina.textContent = "";
+  formularioDisciplina.style.display = "block";
+});
+
+// Cancela formulário
+document.getElementById("btnCancelarDisciplina").addEventListener("click", () => {
+  formularioDisciplina.style.display = "none";
+  formDisciplina.reset();
+  mensagemDisciplina.textContent = "";
+});
+
+// Protege textos exibidos na página
+function escaparHTML(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, (caractere) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[caractere]);
+}
+
+// Carrega disciplinas do Supabase
+async function carregarDisciplinas() {
+  listaDisciplinasAdmin.innerHTML = "<p>Carregando disciplinas...</p>";
+
+  const { data, error } = await supabaseAdmin
+    .from("disciplinas")
+    .select('id, nome, "descrição", url_da_imagem, ordem, publicada')
+    .order("ordem", { ascending: true });
+
+  if (error) {
+    listaDisciplinasAdmin.innerHTML =
+      "<p>Erro ao carregar disciplinas: " + escaparHTML(error.message) + "</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    listaDisciplinasAdmin.innerHTML = "<p>Nenhuma disciplina cadastrada.</p>";
+    return;
+  }
+
+  listaDisciplinasAdmin.innerHTML = data.map((disciplina) => {
+    const imagem = disciplina.url_da_imagem
+      ? `<img src="${escaparHTML(disciplina.url_da_imagem)}"
+          alt="${escaparHTML(disciplina.nome)}"
+          style="width:100px;height:70px;object-fit:cover;border-radius:8px;">`
+      : "<p>Sem capa</p>";
+
+    return `
+      <div class="admin-item">
+        ${imagem}
+        <div>
+          <h3>${escaparHTML(disciplina.nome)}</h3>
+          <p>${escaparHTML(disciplina["descrição"] || "Sem descrição")}</p>
+          <p>Ordem: ${escaparHTML(disciplina.ordem)}</p>
+          <p>Status: ${disciplina.publicada ? "Publicada" : "Não publicada"}</p>
+
+          <button class="admin-button"
+            data-acao="editar"
+            data-id="${escaparHTML(disciplina.id)}">
+            Editar
+          </button>
+
+          <button class="admin-button"
+            data-acao="excluir"
+            data-id="${escaparHTML(disciplina.id)}">
+            Excluir
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// Identifica os botões de editar e excluir
+listaDisciplinasAdmin.addEventListener("click", async (event) => {
+  const botao = event.target.closest("button[data-acao]");
+
+  if (!botao) return;
+
+  const id = botao.dataset.id;
+
+  if (botao.dataset.acao === "editar") {
+    await editarDisciplina(id);
+  }
+
+  if (botao.dataset.acao === "excluir") {
+    await excluirDisciplina(id);
+  }
+});
+
+// Edita disciplina
+async function editarDisciplina(id) {
+  const { data, error } = await supabaseAdmin
+    .from("disciplinas")
+    .select('id, nome, "descrição", url_da_imagem, ordem, publicada')
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    alert("Não foi possível carregar a disciplina.");
+    return;
+  }
+
+  document.getElementById("disciplinaId").value = data.id;
+  document.getElementById("nomeDisciplina").value = data.nome || "";
+  document.getElementById("descricaoDisciplina").value =
+    data["descrição"] || "";
+  document.getElementById("ordemDisciplina").value = data.ordem ?? 0;
+  document.getElementById("publicadaDisciplina").checked = data.publicada;
+
+  document.getElementById("imagemDisciplina").value = "";
+
+  document.getElementById("previewImagemDisciplina").innerHTML =
+    data.url_da_imagem
+      ? `<img src="${escaparHTML(data.url_da_imagem)}"
+          alt="Capa atual"
+          style="width:150px;border-radius:8px;">`
+      : "";
+
+  document.getElementById("tituloFormularioDisciplina").textContent =
+    "Editar disciplina";
+
+  mensagemDisciplina.textContent = "";
+  formularioDisciplina.style.display = "block";
+
+  formularioDisciplina.scrollIntoView({ behavior: "smooth" });
+}
+
+// Salva nova disciplina ou alterações
+formDisciplina.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  mensagemDisciplina.textContent = "Salvando disciplina...";
+
+  const id = document.getElementById("disciplinaId").value;
+  const nome = document.getElementById("nomeDisciplina").value.trim();
+  const descricao = document.getElementById("descricaoDisciplina").value.trim();
+  const ordem = Number(document.getElementById("ordemDisciplina").value) || 0;
+  const publicada = document.getElementById("publicadaDisciplina").checked;
+  const arquivo = document.getElementById("imagemDisciplina").files[0];
+
+  let urlImagem = null;
+
+  if (arquivo) {
+    if (!arquivo.type.startsWith("image/")) {
+      mensagemDisciplina.textContent = "Selecione um arquivo de imagem válido.";
+      return;
+    }
+
+    if (arquivo.size > 5 * 1024 * 1024) {
+      mensagemDisciplina.textContent = "A imagem deve ter no máximo 5 MB.";
+      return;
+    }
+
+    const extensao = arquivo.name.split(".").pop().toLowerCase();
+    const caminho = `${crypto.randomUUID()}.${extensao}`;
+
+    const { error: erroUpload } = await supabaseAdmin.storage
+      .from("capas")
+      .upload(caminho, arquivo, { upsert: false });
+
+    if (erroUpload) {
+      mensagemDisciplina.textContent =
+        "Erro ao enviar imagem: " + erroUpload.message;
+      return;
+    }
+
+    const { data: imagemPublica } = supabaseAdmin.storage
+      .from("capas")
+      .getPublicUrl(caminho);
+
+    urlImagem = imagemPublica.publicUrl;
+  }
+
+  const disciplina = {
+    nome,
+    "descrição": descricao,
+    ordem,
+    publicada
+  };
+
+  if (urlImagem) {
+    disciplina.url_da_imagem = urlImagem;
+  }
+
+  let resultado;
+
+  if (id) {
+    resultado = await supabaseAdmin
+      .from("disciplinas")
+      .update(disciplina)
+      .eq("id", id);
+  } else {
+    resultado = await supabaseAdmin
+      .from("disciplinas")
+      .insert([disciplina]);
+  }
+
+  if (resultado.error) {
+    mensagemDisciplina.textContent =
+      "Erro ao salvar: " + resultado.error.message;
+    return;
+  }
+
+  mensagemDisciplina.textContent = "Disciplina salva com sucesso!";
+
+  formDisciplina.reset();
+  document.getElementById("disciplinaId").value = "";
+  document.getElementById("previewImagemDisciplina").innerHTML = "";
+  formularioDisciplina.style.display = "none";
+
+  await carregarDisciplinas();
+});
+
+// Exclui disciplina
+async function excluirDisciplina(id) {
+  const confirmar = confirm(
+    "Tem certeza de que deseja excluir esta disciplina?"
+  );
+
+  if (!confirmar) return;
+
+  const { error } = await supabaseAdmin
+    .from("disciplinas")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Erro ao excluir disciplina: " + error.message);
+    return;
+  }
+
+  alert("Disciplina excluída com sucesso!");
+  await carregarDisciplinas();
+}
 
 // Verifica se já existe uma sessão ativa
 verificarSessao();
