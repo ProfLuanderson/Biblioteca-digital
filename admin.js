@@ -151,10 +151,12 @@ btnVoltarModulos.addEventListener("click", () => {
   formularioModulo.style.display = "none";
 });
 // Abre o gerenciamento de aulas
-btnGerenciarAulas.addEventListener("click", () => {
+btnGerenciarAulas.addEventListener("click", async () => {
   dashboardAdmin.style.display = "none";
   gerenciarAulas.style.display = "block";
   formularioAula.style.display = "none";
+
+  await carregarAulas();
 });
 
 // Volta do gerenciamento de aulas ao painel
@@ -163,6 +165,119 @@ btnVoltarAulas.addEventListener("click", () => {
   dashboardAdmin.style.display = "block";
   formularioAula.style.display = "none";
 });
+// Prepara o formulário para cadastrar uma nova aula
+btnNovaAula.addEventListener("click", async () => {
+  formAula.reset();
+
+  document.getElementById("aulaId").value = "";
+  document.getElementById("ordemAula").value = "0";
+  document.getElementById("publicadoAula").checked = true;
+  document.getElementById("previewImagemAula").innerHTML = "";
+
+  document.getElementById("tituloFormularioAula").textContent =
+    "Cadastrar aula";
+
+  mensagemAula.textContent = "";
+  formularioAula.style.display = "block";
+
+  await carregarModulosNoSelectAula();
+
+  formularioAula.scrollIntoView({ behavior: "smooth" });
+});
+
+// Cancela o formulário de aulas
+document.getElementById("btnCancelarAula").addEventListener("click", () => {
+  formularioAula.style.display = "none";
+  formAula.reset();
+  mensagemAula.textContent = "";
+  document.getElementById("previewImagemAula").innerHTML = "";
+});
+
+// Salva uma nova aula ou atualiza uma aula existente
+formAula.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  mensagemAula.textContent = "Salvando aula...";
+
+  const id = document.getElementById("aulaId").value;
+  const modulo_id = document.getElementById("moduloAula").value;
+  const titulo = document.getElementById("tituloAula").value.trim();
+  const resumo = document.getElementById("resumoAula").value.trim();
+  const conteudo = document.getElementById("conteudoAula").value.trim();
+  const ordem = Number(document.getElementById("ordemAula").value) || 0;
+  const publicado = document.getElementById("publicadoAula").checked;
+  const arquivo = document.getElementById("imagemAula").files[0];
+
+  const aula = {
+    modulo_id,
+    titulo,
+    resumo,
+    conteudo,
+    ordem,
+    publicado
+  };
+
+  // Verifica e envia a imagem de capa, caso exista
+  if (arquivo) {
+    if (!arquivo.type.startsWith("image/")) {
+      mensagemAula.textContent = "Selecione um arquivo de imagem válido.";
+      return;
+    }
+
+    if (arquivo.size > 5 * 1024 * 1024) {
+      mensagemAula.textContent = "A imagem deve ter no máximo 5 MB.";
+      return;
+    }
+
+    const extensao = arquivo.name.split(".").pop().toLowerCase();
+    const caminho = `aula_${crypto.randomUUID()}.${extensao}`;
+
+    const { error: erroUpload } = await supabaseAdmin.storage
+      .from("capas")
+      .upload(caminho, arquivo, { upsert: false });
+
+    if (erroUpload) {
+      mensagemAula.textContent =
+        "Erro ao enviar imagem: " + erroUpload.message;
+      return;
+    }
+
+    const { data: imagemPublica } = supabaseAdmin.storage
+      .from("capas")
+      .getPublicUrl(caminho);
+
+    aula.capa_url = imagemPublica.publicUrl;
+  }
+
+  let resultado;
+
+  if (id) {
+    resultado = await supabaseAdmin
+      .from("aulas")
+      .update(aula)
+      .eq("id", id);
+  } else {
+    resultado = await supabaseAdmin
+      .from("aulas")
+      .insert([aula]);
+  }
+
+  if (resultado.error) {
+    mensagemAula.textContent =
+      "Erro ao salvar aula: " + resultado.error.message;
+    return;
+  }
+
+  alert("Aula salva com sucesso!");
+
+  formAula.reset();
+  document.getElementById("aulaId").value = "";
+  document.getElementById("previewImagemAula").innerHTML = "";
+  formularioAula.style.display = "none";
+
+  await carregarAulas();
+});
+
 // Prepara formulário para nova disciplina
 btnNovaDisciplina.addEventListener("click", () => {
   formDisciplina.reset();
