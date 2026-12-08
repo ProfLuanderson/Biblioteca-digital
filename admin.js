@@ -177,7 +177,7 @@ async function carregarDisciplinas() {
         ${imagem}
         <div>
           <h3>${escaparHTML(disciplina.nome)}</h3>
-          <p>${escaparHTML(disciplina["descrição"] || "Sem descrição")}</p>
+          <p>${escaparHTML(disciplina.descricao || "Sem descrição")}</p>
           <p>Ordem: ${escaparHTML(disciplina.ordem)}</p>
           <p>Status: ${disciplina.publicada ? "Publicada" : "Não publicada"}</p>
 
@@ -300,11 +300,11 @@ formDisciplina.addEventListener("submit", async (event) => {
   }
 
   const disciplina = {
-    nome,
-    "descricao": descricao,
-    ordem,
-    publicada
-  };
+  nome,
+  descricao,
+  ordem,
+  publicada
+};
 
   if (urlImagem) {
     disciplina.url_da_imagem = urlImagem;
