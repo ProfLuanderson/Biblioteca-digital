@@ -36,6 +36,16 @@ const formModulo = document.getElementById("formModulo");
 const listaModulosAdmin = document.getElementById("listaModulosAdmin");
 const mensagemModulo = document.getElementById("mensagemModulo");
 const btnNovoModulo = document.getElementById("btnNovoModulo");
+// Elementos de gerenciamento de aulas
+const gerenciarAulas = document.getElementById("gerenciarAulas");
+const btnGerenciarAulas = document.getElementById("btnGerenciarAulas");
+const btnVoltarAulas = document.getElementById("btnVoltarAulas");
+const btnNovaAula = document.getElementById("btnNovaAula");
+
+const formularioAula = document.getElementById("formularioAula");
+const formAula = document.getElementById("formAula");
+const listaAulasAdmin = document.getElementById("listaAulasAdmin");
+const mensagemAula = document.getElementById("mensagemAula");
 // Verifica se o usuário é administrador
 function verificarAdministrador(user) {
   return user?.app_metadata?.role === "admin";
