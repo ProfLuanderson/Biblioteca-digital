@@ -307,8 +307,8 @@ formDisciplina.addEventListener("submit", async (event) => {
 };
 
   if (urlImagem) {
-    disciplina.imagem_url = urlImagem;
-  }
+  disciplina.imagem_url = urlImagem;
+}
 
   let resultado;
 
