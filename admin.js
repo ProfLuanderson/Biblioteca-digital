@@ -651,4 +651,89 @@ async function excluirModulo(id) {
   await carregarModulos();
 }
 
+// Carrega os módulos no campo de seleção das aulas
+async function carregarModulosNoSelectAula() {
+  const campo = document.getElementById("moduloAula");
+
+  campo.innerHTML = '<option value="">Carregando módulos...</option>';
+
+  const { data, error } = await supabaseAdmin
+    .from("modulos")
+    .select("id, titulo")
+    .order("ordem", { ascending: true });
+
+  if (error) {
+    campo.innerHTML = '<option value="">Erro ao carregar módulos</option>';
+    mensagemAula.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  campo.innerHTML = '<option value="">Selecione um módulo</option>';
+
+  if (!data || data.length === 0) {
+    campo.innerHTML = '<option value="">Nenhum módulo cadastrado</option>';
+    return;
+  }
+
+  data.forEach((modulo) => {
+    campo.innerHTML += `
+      <option value="${escaparHTML(modulo.id)}">
+        ${escaparHTML(modulo.titulo)}
+      </option>
+    `;
+  });
+}
+
+// Carrega as aulas cadastradas
+async function carregarAulas() {
+  listaAulasAdmin.innerHTML = "<p>Carregando aulas...</p>";
+
+  const { data: aulas, error } = await supabaseAdmin
+    .from("aulas")
+    .select("id, modulo_id, titulo, resumo, conteudo, capa_url, ordem, publicado")
+    .order("ordem", { ascending: true });
+
+  if (error) {
+    listaAulasAdmin.innerHTML =
+      "<p>Erro ao carregar aulas: " + escaparHTML(error.message) + "</p>";
+    return;
+  }
+
+  const { data: modulos, error: erroModulos } = await supabaseAdmin
+    .from("modulos")
+    .select("id, titulo");
+
+  if (erroModulos) {
+    listaAulasAdmin.innerHTML =
+      "<p>Erro ao carregar módulos: " +
+      escaparHTML(erroModulos.message) + "</p>";
+    return;
+  }
+
+  if (!aulas || aulas.length === 0) {
+    listaAulasAdmin.innerHTML = "<p>Nenhuma aula cadastrada.</p>";
+    return;
+  }
+
+  const nomesModulos = {};
+
+  modulos.forEach((modulo) => {
+    nomesModulos[modulo.id] = modulo.titulo;
+  });
+
+  listaAulasAdmin.innerHTML = aulas.map((aula) => `
+    <div class="admin-item">
+      <div>
+        <h3>${escaparHTML(aula.titulo)}</h3>
+        <p>Módulo: ${escaparHTML(
+          nomesModulos[aula.modulo_id] || "Não encontrado"
+        )}</p>
+        <p>${escaparHTML(aula.resumo || "Sem resumo")}</p>
+        <p>Ordem: ${escaparHTML(aula.ordem)}</p>
+        <p>Status: ${aula.publicado ? "Publicada" : "Não publicada"}</p>
+      </div>
+    </div>
+  `).join("");
+}
+
 verificarSessao();
