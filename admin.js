@@ -151,7 +151,7 @@ async function carregarDisciplinas() {
 
   const { data, error } = await supabaseAdmin
     .from("disciplinas")
-    .select('id, nome, "descricao", url_da_imagem, ordem, publicada')
+    .select('id, nome, "descricao", imagem_url, ordem, publicada')
     .order("ordem", { ascending: true });
 
   if (error) {
