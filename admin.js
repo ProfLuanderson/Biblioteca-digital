@@ -46,13 +46,18 @@ function mostrarPainel() {
   loginAdmin.style.display = "none";
   dashboardAdmin.style.display = "block";
   gerenciarDisciplinas.style.display = "none";
+  gerenciarModulos.style.display = "none";
 }
 
 // Mostra o login
 function mostrarLogin() {
   dashboardAdmin.style.display = "none";
   gerenciarDisciplinas.style.display = "none";
+  gerenciarModulos.style.display = "none";
+
   formularioDisciplina.style.display = "none";
+  formularioModulo.style.display = "none";
+
   loginAdmin.style.display = "block";
 }
 
