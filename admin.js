@@ -365,6 +365,7 @@ async function carregarDisciplinas() {
   }).join("");
 }
 
+
 // Identifica os botões de editar e excluir
 listaDisciplinasAdmin.addEventListener("click", async (event) => {
   const botao = event.target.closest("button[data-acao]");
