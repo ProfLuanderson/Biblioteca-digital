@@ -867,6 +867,7 @@ listaAulasAdmin.innerHTML = aulas.map((aula) => `
     </div>
   </div>
 `).join("");
+}
 
 // Identifica os botões de editar e excluir aulas
 listaAulasAdmin.addEventListener("click", async (event) => {
