@@ -836,20 +836,36 @@ async function carregarAulas() {
     nomesModulos[modulo.id] = modulo.titulo;
   });
 
-  listaAulasAdmin.innerHTML = aulas.map((aula) => `
-    <div class="admin-item">
-      <div>
-        <h3>${escaparHTML(aula.titulo)}</h3>
-        <p>Módulo: ${escaparHTML(
-          nomesModulos[aula.modulo_id] || "Não encontrado"
-        )}</p>
-        <p>${escaparHTML(aula.resumo || "Sem resumo")}</p>
-        <p>Ordem: ${escaparHTML(aula.ordem)}</p>
-        <p>Status: ${aula.publicado ? "Publicada" : "Não publicada"}</p>
-      </div>
+  
+listaAulasAdmin.innerHTML = aulas.map((aula) => `
+  <div class="admin-item">
+    <div>
+      <h3>${escaparHTML(aula.titulo)}</h3>
+
+      <p>Módulo: ${escaparHTML(
+        nomesModulos[aula.modulo_id] || "Não encontrado"
+      )}</p>
+
+      <p>${escaparHTML(aula.resumo || "Sem resumo")}</p>
+
+      <p>Ordem: ${escaparHTML(aula.ordem)}</p>
+
+      <p>Status: ${aula.publicado ? "Publicada" : "Não publicada"}</p>
+
+      <button class="admin-button"
+        data-acao="editar"
+        data-id="${escaparHTML(aula.id)}">
+        Editar
+      </button>
+
+      <button class="admin-button"
+        data-acao="excluir"
+        data-id="${escaparHTML(aula.id)}">
+        Excluir
+      </button>
     </div>
-  `).join("");
-}
+  </div>
+`).join("");
 
 // Identifica os botões de editar e excluir aulas
 listaAulasAdmin.addEventListener("click", async (event) => {
