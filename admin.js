@@ -851,4 +851,85 @@ async function carregarAulas() {
   `).join("");
 }
 
+// Identifica os botões de editar e excluir aulas
+listaAulasAdmin.addEventListener("click", async (event) => {
+  const botao = event.target.closest("button[data-acao]");
+
+  if (!botao) return;
+
+  const id = botao.dataset.id;
+
+  if (botao.dataset.acao === "editar") {
+    await editarAula(id);
+  }
+
+  if (botao.dataset.acao === "excluir") {
+    await excluirAula(id);
+  }
+});
+
+// Carrega os dados de uma aula para edição
+async function editarAula(id) {
+  const { data, error } = await supabaseAdmin
+    .from("aulas")
+    .select("id, modulo_id, titulo, resumo, conteudo, capa_url, ordem, publicado")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    alert("Não foi possível carregar a aula: " + error.message);
+    return;
+  }
+
+  await carregarModulosNoSelectAula();
+
+  document.getElementById("aulaId").value = data.id;
+  document.getElementById("moduloAula").value = data.modulo_id;
+  document.getElementById("tituloAula").value = data.titulo || "";
+  document.getElementById("resumoAula").value = data.resumo || "";
+  document.getElementById("conteudoAula").value = data.conteudo || "";
+  document.getElementById("ordemAula").value = data.ordem ?? 0;
+  document.getElementById("publicadoAula").checked = data.publicado;
+
+  document.getElementById("imagemAula").value = "";
+
+  document.getElementById("previewImagemAula").innerHTML =
+    data.capa_url
+      ? `<img src="${escaparHTML(data.capa_url)}"
+          alt="Capa atual"
+          style="width:150px;border-radius:8px;">`
+      : "";
+
+  document.getElementById("tituloFormularioAula").textContent =
+    "Editar aula";
+
+  mensagemAula.textContent = "";
+  formularioAula.style.display = "block";
+
+  formularioAula.scrollIntoView({ behavior: "smooth" });
+}
+
+// Exclui uma aula
+async function excluirAula(id) {
+  const confirmar = confirm(
+    "Tem certeza de que deseja excluir esta aula?"
+  );
+
+  if (!confirmar) return;
+
+  const { error } = await supabaseAdmin
+    .from("aulas")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Erro ao excluir aula: " + error.message);
+    return;
+  }
+
+  alert("Aula excluída com sucesso!");
+
+  await carregarAulas();
+}
+
 verificarSessao();
