@@ -353,15 +353,10 @@
 
       <input type="hidden" id="materialId">
 
-      <label for="disciplinaMaterial">Disciplina</label>
-      <select id="disciplinaMaterial" required>
-        <option value="">Selecione uma disciplina</option>
-      </select>
-
-      <label for="moduloMaterial">Módulo</label>
-      <select id="moduloMaterial" required>
-        <option value="">Selecione um módulo</option>
-      </select>
+      <label for="aulaMaterial">Aula relacionada</label>
+<select id="aulaMaterial" required>
+  <option value="">Selecione uma aula</option>
+</select>
 
       <label for="tituloMaterial">Título do material</label>
       <input
@@ -383,6 +378,10 @@
         id="arquivoMaterial"
         accept=".pdf,application/pdf"
       >
+      <label>
+  <input type="checkbox" id="permitirDownloadMaterial" checked>
+  Permitir download do PDF
+</label>
 
       <label for="ordemMaterial">Ordem de exibição</label>
       <input
