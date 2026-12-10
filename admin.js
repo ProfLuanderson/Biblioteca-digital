@@ -1160,19 +1160,18 @@ if (arquivo.size > 50 * 1024 * 1024) {
   }
 
   // Se substituiu o PDF, remove o arquivo anterior
-  if (novoCaminho && caminhoAntigo) {
-    await supabaseAdmin.storage
-      .from("Biblioteca")
-      .remove([caminhoAntigo]);
-  }
+ if (arquivo) {
+    if (arquivo.type !== "application/pdf" &&
+        !arquivo.name.toLowerCase().endsWith(".pdf")) {
+        mensagemMaterial.textContent = "Selecione um arquivo PDF válido.";
+        return;
+    }
 
-  alert("Material salvo com sucesso!");
-
-  formMaterial.reset();
-  document.getElementById("materialId").value = "";
-  formularioMaterial.style.display = "none";
-
-  await carregarMateriais();
+    if (arquivo.size > 50 * 1024 * 1024) {
+        mensagemMaterial.textContent = "O PDF deve ter no máximo 50 MB.";
+        return;
+    }
+}
 });
 
 // Carrega os materiais cadastrados
