@@ -282,8 +282,44 @@ body {
     }
 }
 
+
 @media (max-width: 600px) {
-   
+
+    .cabecalho .container {
+        flex-direction: column;
+        padding: 17px 0;
+    }
+
+    .menu {
+        gap: 20px;
+    }
+
+    .inicio {
+        padding: 75px 0;
+    }
+
+    .inicio h1 {
+        font-size: 39px;
+    }
+
+    .descricao {
+        font-size: 15px;
+    }
+
+    .disciplinas {
+        padding-top: 60px;
+        padding-bottom: 60px;
+    }
+
+    .titulo-secao h2 {
+        font-size: 27px;
+    }
+
+    .grade-disciplinas {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* =================================
    MATERIAIS DAS AULAS
 ================================= */
@@ -350,6 +386,7 @@ body {
 /* RESPONSIVIDADE DOS MATERIAIS */
 
 @media (max-width: 600px) {
+
     .materiais-aula {
         margin-top: 30px;
         padding-top: 22px;
@@ -368,40 +405,5 @@ body {
         width: 100%;
         text-align: center;
         margin: 10px 0 0;
-    }
-}
-
-    .cabecalho .container {
-        flex-direction: column;
-        padding: 17px 0;
-    }
-
-    .menu {
-        gap: 20px;
-    }
-
-    .inicio {
-        padding: 75px 0;
-    }
-
-    .inicio h1 {
-        font-size: 39px;
-    }
-
-    .descricao {
-        font-size: 15px;
-    }
-
-    .disciplinas {
-        padding-top: 60px;
-        padding-bottom: 60px;
-    }
-
-    .titulo-secao h2 {
-        font-size: 27px;
-    }
-
-    .grade-disciplinas {
-        grid-template-columns: 1fr;
     }
 }
