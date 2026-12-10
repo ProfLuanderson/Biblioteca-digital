@@ -328,6 +328,91 @@
   <div id="listaAulasAdmin" class="admin-lista"></div>
 
 </section>
+<section id="gerenciarMateriais" style="display: none;">
+
+  <div class="admin-topo">
+    <div>
+      <h2>Gerenciar materiais</h2>
+      <p>Envie, organize e disponibilize arquivos PDF.</p>
+    </div>
+
+    <button id="btnVoltarMateriais" class="admin-button">
+      ← Voltar ao painel
+    </button>
+  </div>
+
+  <button id="btnNovoMaterial" class="admin-button">
+    + Novo material
+  </button>
+
+  <div id="formularioMaterial" style="display: none;">
+
+    <h3 id="tituloFormularioMaterial">Cadastrar material</h3>
+
+    <form id="formMaterial" class="admin-formulario">
+
+      <input type="hidden" id="materialId">
+
+      <label for="disciplinaMaterial">Disciplina</label>
+      <select id="disciplinaMaterial" required>
+        <option value="">Selecione uma disciplina</option>
+      </select>
+
+      <label for="moduloMaterial">Módulo</label>
+      <select id="moduloMaterial" required>
+        <option value="">Selecione um módulo</option>
+      </select>
+
+      <label for="tituloMaterial">Título do material</label>
+      <input
+        type="text"
+        id="tituloMaterial"
+        placeholder="Ex.: Apostila de Citologia"
+        required
+      >
+
+      <label for="descricaoMaterial">Descrição</label>
+      <textarea
+        id="descricaoMaterial"
+        placeholder="Descreva o material"
+      ></textarea>
+
+      <label for="arquivoMaterial">Arquivo PDF</label>
+      <input
+        type="file"
+        id="arquivoMaterial"
+        accept=".pdf,application/pdf"
+      >
+
+      <label for="ordemMaterial">Ordem de exibição</label>
+      <input
+        type="number"
+        id="ordemMaterial"
+        value="0"
+      >
+
+      <label>
+        <input type="checkbox" id="publicadoMaterial" checked>
+        Material publicado
+      </label>
+
+      <button type="submit" class="admin-button">
+        Salvar material
+      </button>
+
+      <button type="button" id="btnCancelarMaterial">
+        Cancelar
+      </button>
+
+      <p id="mensagemMaterial"></p>
+
+    </form>
+  </div>
+
+  <div id="listaMateriaisAdmin" class="admin-lista"></div>
+
+</section>
+
 
 
 
