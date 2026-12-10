@@ -1067,11 +1067,10 @@ formMaterial.addEventListener("submit", async (event) => {
       return;
     }
 
-    if (arquivo.size > 20 * 1024 * 1024) {
-      mensagemMaterial.textContent = "O PDF deve ter no máximo 20 MB.";
-      return;
-    }
-  }
+if (arquivo.size > 50 * 1024 * 1024) {
+    mensagemMaterial.textContent = "O PDF deve ter no máximo 50 MB.";
+    return;
+}
 
   const material = {
     aula_id,
