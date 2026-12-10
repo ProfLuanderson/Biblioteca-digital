@@ -1060,19 +1060,20 @@ formMaterial.addEventListener("submit", async (event) => {
   const publicado = document.getElementById("publicadoMaterial").checked;
   const arquivo = document.getElementById("arquivoMaterial").files[0];
 
-  if (arquivo) {
+ if (arquivo) {
     if (arquivo.type !== "application/pdf" &&
         !arquivo.name.toLowerCase().endsWith(".pdf")) {
-      mensagemMaterial.textContent = "Selecione um arquivo PDF válido.";
-      return;
+        mensagemMaterial.textContent = "Selecione um arquivo PDF válido.";
+        return;
     }
 
-if (arquivo.size > 50 * 1024 * 1024) {
-    mensagemMaterial.textContent = "O PDF deve ter no máximo 50 MB.";
-    return;
-}
+    if (arquivo.size > 50 * 1024 * 1024) {
+        mensagemMaterial.textContent = "O PDF deve ter no máximo 50 MB.";
+        return;
+    }
+} // Esta chave fecha o if (arquivo)
 
-  const material = {
+const material = {
     aula_id,
     titulo,
     descricao,
