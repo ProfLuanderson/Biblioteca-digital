@@ -305,48 +305,174 @@ if (!window.supabase) {
     // ETAPA 4 - LEITURA DA AULA
     // ==========================================
 
-    function abrirAula(aula) {
+   
+async function abrirAula(aula) {
 
-        aulaAtual = aula;
+    aulaAtual = aula;
 
-        atualizarCabecalho(
-            moduloAtual.titulo,
-            "Você está visualizando uma aula deste módulo.",
-            "← Voltar às aulas"
-        );
+    atualizarCabecalho(
+        moduloAtual.titulo,
+        "Você está visualizando uma aula deste módulo.",
+        "← Voltar às aulas"
+    );
 
-        listaDisciplinas.replaceChildren();
+    listaDisciplinas.replaceChildren();
 
-        const artigo = document.createElement("article");
-        artigo.className = "conteudo-aula";
+    const artigo = document.createElement("article");
+    artigo.className = "conteudo-aula";
 
-        const titulo = document.createElement("h2");
-        titulo.textContent = aula.titulo;
+    const titulo = document.createElement("h2");
+    titulo.textContent = aula.titulo;
 
-        const resumo = document.createElement("p");
-        resumo.className = "resumo-aula";
-        resumo.textContent = aula.resumo || "";
+    const resumo = document.createElement("p");
+    resumo.className = "resumo-aula";
+    resumo.textContent = aula.resumo || "";
 
-        const conteudo = document.createElement("div");
-        conteudo.className = "texto-aula";
+    const conteudo = document.createElement("div");
+    conteudo.className = "texto-aula";
+    conteudo.textContent =
+        aula.conteudo || "Esta aula ainda não possui conteúdo.";
 
-        conteudo.textContent =
-            aula.conteudo || "Esta aula ainda não possui conteúdo.";
+    conteudo.style.whiteSpace = "pre-wrap";
+    conteudo.style.lineHeight = "1.8";
 
-        conteudo.style.whiteSpace = "pre-wrap";
-        conteudo.style.lineHeight = "1.8";
+    artigo.append(titulo);
 
-        artigo.append(titulo);
+    if (aula.resumo) {
+        artigo.appendChild(resumo);
+    }
 
-        if (aula.resumo) {
-            artigo.appendChild(resumo);
+    artigo.appendChild(conteudo);
+
+    // Seção de materiais da aula
+    const secaoMateriais = document.createElement("section");
+    secaoMateriais.className = "materiais-aula";
+
+    const tituloMateriais = document.createElement("h3");
+    tituloMateriais.textContent = "Materiais desta aula";
+
+    const listaMateriais = document.createElement("div");
+    listaMateriais.textContent = "Carregando materiais...";
+
+    secaoMateriais.append(tituloMateriais, listaMateriais);
+    artigo.appendChild(secaoMateriais);
+
+    listaDisciplinas.appendChild(artigo);
+
+    try {
+
+        const { data: materiais, error } = await supabaseClient
+            .from("materiais")
+            .select("id, titulo, descricao, caminho_arquivo, permitir_download")
+            .eq("aula_id", aula.id)
+            .eq("publicado", true)
+            .order("ordem", { ascending: true });
+
+        if (error) throw error;
+
+        listaMateriais.replaceChildren();
+
+        if (!materiais || materiais.length === 0) {
+            listaMateriais.textContent =
+                "Ainda não existem materiais publicados nesta aula.";
+            return;
         }
 
-        artigo.appendChild(conteudo);
+        for (const material of materiais) {
 
-        listaDisciplinas.appendChild(artigo);
+            const { data, error: erroArquivo } = await supabaseClient
+                .storage
+                .from("Biblioteca")
+                .createSignedUrl(material.caminho_arquivo, 3600);
 
+            if (erroArquivo) {
+                console.error("Erro ao gerar link:", erroArquivo);
+                continue;
+            }
+
+            const urlVisualizacao = data.signedUrl;
+
+            const item = document.createElement("div");
+            item.className = "material-item";
+
+            const nome = document.createElement("h4");
+            nome.textContent = material.titulo;
+
+            item.appendChild(nome);
+
+            if (material.descricao) {
+                const descricao = document.createElement("p");
+                descricao.textContent = material.descricao;
+                item.appendChild(descricao);
+            }
+
+            // Botão para visualizar
+            const visualizar = document.createElement("a");
+            visualizar.href = urlVisualizacao;
+            visualizar.target = "_blank";
+            visualizar.rel = "noopener noreferrer";
+            visualizar.textContent = "Visualizar PDF";
+            visualizar.className = "botao";
+
+            item.appendChild(visualizar);
+
+            // Botão para copiar link
+            const copiar = document.createElement("button");
+            copiar.type = "button";
+            copiar.textContent = "Copiar link";
+            copiar.className = "botao";
+
+            copiar.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(urlVisualizacao);
+                    copiar.textContent = "Link copiado!";
+                } catch (erro) {
+                    alert("Não foi possível copiar o link neste navegador.");
+                }
+            });
+
+            item.appendChild(copiar);
+
+            // Botão de download, somente se permitido
+            if (material.permitir_download) {
+
+                const { data: arquivoDownload, error: erroDownload } =
+                    await supabaseClient.storage
+                        .from("Biblioteca")
+                        .createSignedUrl(
+                            material.caminho_arquivo,
+                            3600,
+                            { download: true }
+                        );
+
+                if (!erroDownload) {
+                    const baixar = document.createElement("a");
+                    baixar.href = arquivoDownload.signedUrl;
+                    baixar.textContent = "Baixar PDF";
+                    baixar.className = "botao";
+                    baixar.setAttribute("download", "");
+
+                    item.appendChild(baixar);
+                }
+            }
+
+            listaMateriais.appendChild(item);
+        }
+
+        if (!listaMateriais.children.length) {
+            listaMateriais.textContent =
+                "Não foi possível carregar os arquivos publicados.";
+        }
+
+    } catch (erro) {
+
+        console.error("Erro ao carregar materiais:", erro);
+
+        listaMateriais.textContent =
+            "Não foi possível carregar os materiais desta aula.";
     }
+}
+
 
     // ==========================================
     // BOTÃO VOLTAR
