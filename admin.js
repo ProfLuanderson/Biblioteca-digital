@@ -951,3 +951,425 @@ async function excluirAula(id) {
 }
 
 verificarSessao();
+
+// ==========================================
+// GERENCIAMENTO DE MATERIAIS EM PDF
+// ==========================================
+
+// Elementos do gerenciamento de materiais
+const gerenciarMateriais = document.getElementById("gerenciarMateriais");
+const btnGerenciarMateriais = document.getElementById("btnGerenciarMateriais");
+const btnVoltarMateriais = document.getElementById("btnVoltarMateriais");
+const btnNovoMaterial = document.getElementById("btnNovoMaterial");
+
+const formularioMaterial = document.getElementById("formularioMaterial");
+const formMaterial = document.getElementById("formMaterial");
+const listaMateriaisAdmin = document.getElementById("listaMateriaisAdmin");
+const mensagemMaterial = document.getElementById("mensagemMaterial");
+
+// Abre o gerenciamento de materiais
+btnGerenciarMateriais.addEventListener("click", async () => {
+  dashboardAdmin.style.display = "none";
+  gerenciarMateriais.style.display = "block";
+  formularioMaterial.style.display = "none";
+
+  await carregarMateriais();
+});
+
+// Volta ao painel principal
+btnVoltarMateriais.addEventListener("click", () => {
+  gerenciarMateriais.style.display = "none";
+  dashboardAdmin.style.display = "block";
+  formularioMaterial.style.display = "none";
+});
+
+// Carrega as aulas no campo de seleção
+async function carregarAulasNoSelectMaterial() {
+  const campo = document.getElementById("aulaMaterial");
+
+  campo.innerHTML = '<option value="">Carregando aulas...</option>';
+
+  const { data, error } = await supabaseAdmin
+    .from("aulas")
+    .select("id, titulo")
+    .order("ordem", { ascending: true });
+
+  if (error) {
+    campo.innerHTML = '<option value="">Erro ao carregar aulas</option>';
+    mensagemMaterial.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  campo.innerHTML = '<option value="">Selecione uma aula</option>';
+
+  if (!data || data.length === 0) {
+    campo.innerHTML = '<option value="">Nenhuma aula cadastrada</option>';
+    return;
+  }
+
+  data.forEach((aula) => {
+    campo.innerHTML += `
+      <option value="${escaparHTML(aula.id)}">
+        ${escaparHTML(aula.titulo)}
+      </option>
+    `;
+  });
+}
+
+// Prepara o formulário para cadastrar um material
+btnNovoMaterial.addEventListener("click", async () => {
+  formMaterial.reset();
+
+  document.getElementById("materialId").value = "";
+  document.getElementById("ordemMaterial").value = "0";
+  document.getElementById("permitirDownloadMaterial").checked = true;
+  document.getElementById("publicadoMaterial").checked = true;
+  document.getElementById("arquivoMaterial").value = "";
+
+  document.getElementById("tituloFormularioMaterial").textContent =
+    "Cadastrar material";
+
+  mensagemMaterial.textContent = "";
+  formularioMaterial.style.display = "block";
+
+  await carregarAulasNoSelectMaterial();
+
+  formularioMaterial.scrollIntoView({ behavior: "smooth" });
+});
+
+// Cancela o formulário
+document.getElementById("btnCancelarMaterial").addEventListener("click", () => {
+  formularioMaterial.style.display = "none";
+  formMaterial.reset();
+  mensagemMaterial.textContent = "";
+});
+
+// Salva ou atualiza um material
+formMaterial.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  mensagemMaterial.textContent = "Salvando material...";
+
+  const id = document.getElementById("materialId").value;
+  const aula_id = document.getElementById("aulaMaterial").value;
+  const titulo = document.getElementById("tituloMaterial").value.trim();
+  const descricao = document.getElementById("descricaoMaterial").value.trim();
+  const ordem = Number(document.getElementById("ordemMaterial").value) || 0;
+  const permitir_download =
+    document.getElementById("permitirDownloadMaterial").checked;
+  const publicado = document.getElementById("publicadoMaterial").checked;
+  const arquivo = document.getElementById("arquivoMaterial").files[0];
+
+  if (arquivo) {
+    if (arquivo.type !== "application/pdf" &&
+        !arquivo.name.toLowerCase().endsWith(".pdf")) {
+      mensagemMaterial.textContent = "Selecione um arquivo PDF válido.";
+      return;
+    }
+
+    if (arquivo.size > 20 * 1024 * 1024) {
+      mensagemMaterial.textContent = "O PDF deve ter no máximo 20 MB.";
+      return;
+    }
+  }
+
+  const material = {
+    aula_id,
+    titulo,
+    descricao,
+    tipo: "pdf",
+    ordem,
+    permitir_download,
+    publicado
+  };
+
+  let caminhoAntigo = null;
+
+  // Se estiver editando, recupera o caminho do arquivo anterior
+  if (id) {
+    const { data: materialAtual, error: erroAtual } = await supabaseAdmin
+      .from("materiais")
+      .select("caminho_arquivo")
+      .eq("id", id)
+      .single();
+
+    if (erroAtual) {
+      mensagemMaterial.textContent =
+        "Erro ao consultar material: " + erroAtual.message;
+      return;
+    }
+
+    caminhoAntigo = materialAtual.caminho_arquivo;
+  }
+
+  // Envia um novo PDF, caso tenha sido selecionado
+  let novoCaminho = null;
+
+  if (arquivo) {
+    const nomeSeguro = arquivo.name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    novoCaminho = `${aula_id}/${crypto.randomUUID()}-${nomeSeguro}`;
+
+    const { error: erroUpload } = await supabaseAdmin.storage
+      .from("Biblioteca")
+      .upload(novoCaminho, arquivo, {
+        contentType: "application/pdf",
+        upsert: false
+      });
+
+    if (erroUpload) {
+      mensagemMaterial.textContent =
+        "Erro ao enviar PDF: " + erroUpload.message;
+      return;
+    }
+
+    material.caminho_arquivo = novoCaminho;
+  }
+
+  let resultado;
+
+  if (id) {
+    resultado = await supabaseAdmin
+      .from("materiais")
+      .update(material)
+      .eq("id", id);
+  } else {
+    if (!novoCaminho) {
+      mensagemMaterial.textContent = "Selecione um arquivo PDF.";
+      return;
+    }
+
+    resultado = await supabaseAdmin
+      .from("materiais")
+      .insert([material]);
+  }
+
+  if (resultado.error) {
+    // Se o cadastro falhou, remove o arquivo recém-enviado
+    if (novoCaminho) {
+      await supabaseAdmin.storage
+        .from("Biblioteca")
+        .remove([novoCaminho]);
+    }
+
+    mensagemMaterial.textContent =
+      "Erro ao salvar material: " + resultado.error.message;
+    return;
+  }
+
+  // Se substituiu o PDF, remove o arquivo anterior
+  if (novoCaminho && caminhoAntigo) {
+    await supabaseAdmin.storage
+      .from("Biblioteca")
+      .remove([caminhoAntigo]);
+  }
+
+  alert("Material salvo com sucesso!");
+
+  formMaterial.reset();
+  document.getElementById("materialId").value = "";
+  formularioMaterial.style.display = "none";
+
+  await carregarMateriais();
+});
+
+// Carrega os materiais cadastrados
+async function carregarMateriais() {
+  listaMateriaisAdmin.innerHTML = "<p>Carregando materiais...</p>";
+
+  const { data, error } = await supabaseAdmin
+    .from("materiais")
+    .select("id, aula_id, titulo, descricao, tipo, caminho_arquivo, permitir_download, ordem, publicado")
+    .order("ordem", { ascending: true });
+
+  if (error) {
+    listaMateriaisAdmin.innerHTML =
+      "<p>Erro ao carregar materiais: " +
+      escaparHTML(error.message) + "</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    listaMateriaisAdmin.innerHTML = "<p>Nenhum material cadastrado.</p>";
+    return;
+  }
+
+  const { data: aulas, error: erroAulas } = await supabaseAdmin
+    .from("aulas")
+    .select("id, titulo");
+
+  if (erroAulas) {
+    listaMateriaisAdmin.innerHTML =
+      "<p>Erro ao carregar aulas: " +
+      escaparHTML(erroAulas.message) + "</p>";
+    return;
+  }
+
+  const nomesAulas = {};
+
+  aulas.forEach((aula) => {
+    nomesAulas[aula.id] = aula.titulo;
+  });
+
+  listaMateriaisAdmin.innerHTML = data.map((material) => `
+    <div class="admin-item">
+      <div>
+        <h3>${escaparHTML(material.titulo)}</h3>
+        <p>Aula: ${escaparHTML(
+          nomesAulas[material.aula_id] || "Não encontrada"
+        )}</p>
+        <p>${escaparHTML(material.descricao || "Sem descrição")}</p>
+        <p>Ordem: ${escaparHTML(material.ordem)}</p>
+        <p>Status: ${material.publicado ? "Publicado" : "Não publicado"}</p>
+        <p>Download: ${material.permitir_download ? "Permitido" : "Não permitido"}</p>
+
+        <button class="admin-button"
+          data-acao="abrir"
+          data-id="${escaparHTML(material.id)}">
+          Abrir PDF
+        </button>
+
+        <button class="admin-button"
+          data-acao="editar"
+          data-id="${escaparHTML(material.id)}">
+          Editar
+        </button>
+
+        <button class="admin-button"
+          data-acao="excluir"
+          data-id="${escaparHTML(material.id)}">
+          Excluir
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// Identifica os botões de abrir, editar e excluir
+listaMateriaisAdmin.addEventListener("click", async (event) => {
+  const botao = event.target.closest("button[data-acao]");
+
+  if (!botao) return;
+
+  const id = botao.dataset.id;
+
+  if (botao.dataset.acao === "abrir") {
+    await abrirMaterial(id);
+  }
+
+  if (botao.dataset.acao === "editar") {
+    await editarMaterial(id);
+  }
+
+  if (botao.dataset.acao === "excluir") {
+    await excluirMaterial(id);
+  }
+});
+
+// Abre o PDF usando um link temporário
+async function abrirMaterial(id) {
+  const { data, error } = await supabaseAdmin
+    .from("materiais")
+    .select("caminho_arquivo")
+    .eq("id", id)
+    .single();
+
+  if (error || !data.caminho_arquivo) {
+    alert("Não foi possível localizar o arquivo PDF.");
+    return;
+  }
+
+  const { data: link, error: erroLink } = await supabaseAdmin.storage
+    .from("Biblioteca")
+    .createSignedUrl(data.caminho_arquivo, 3600);
+
+  if (erroLink) {
+    alert("Erro ao abrir PDF: " + erroLink.message);
+    return;
+  }
+
+  window.open(link.signedUrl, "_blank");
+}
+
+// Carrega um material para edição
+async function editarMaterial(id) {
+  const { data, error } = await supabaseAdmin
+    .from("materiais")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    alert("Não foi possível carregar o material: " + error.message);
+    return;
+  }
+
+  await carregarAulasNoSelectMaterial();
+
+  document.getElementById("materialId").value = data.id;
+  document.getElementById("aulaMaterial").value = data.aula_id;
+  document.getElementById("tituloMaterial").value = data.titulo || "";
+  document.getElementById("descricaoMaterial").value = data.descricao || "";
+  document.getElementById("ordemMaterial").value = data.ordem ?? 0;
+  document.getElementById("permitirDownloadMaterial").checked =
+    data.permitir_download;
+  document.getElementById("publicadoMaterial").checked = data.publicado;
+  document.getElementById("arquivoMaterial").value = "";
+
+  document.getElementById("tituloFormularioMaterial").textContent =
+    "Editar material";
+
+  mensagemMaterial.textContent =
+    "Se não quiser trocar o PDF atual, deixe o campo de arquivo vazio.";
+
+  formularioMaterial.style.display = "block";
+  formularioMaterial.scrollIntoView({ behavior: "smooth" });
+}
+
+// Exclui um material e seu arquivo
+async function excluirMaterial(id) {
+  const confirmar = confirm(
+    "Tem certeza de que deseja excluir este material e seu PDF?"
+  );
+
+  if (!confirmar) return;
+
+  const { data, error: erroConsulta } = await supabaseAdmin
+    .from("materiais")
+    .select("caminho_arquivo")
+    .eq("id", id)
+    .single();
+
+  if (erroConsulta) {
+    alert("Erro ao localizar material: " + erroConsulta.message);
+    return;
+  }
+
+  const { error } = await supabaseAdmin
+    .from("materiais")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Erro ao excluir material: " + error.message);
+    return;
+  }
+
+  if (data.caminho_arquivo) {
+    const { error: erroArquivo } = await supabaseAdmin.storage
+      .from("Biblioteca")
+      .remove([data.caminho_arquivo]);
+
+    if (erroArquivo) {
+      alert("Material excluído, mas houve um erro ao remover o PDF: " +
+        erroArquivo.message);
+    }
+  }
+
+  alert("Material excluído com sucesso!");
+
+  await carregarMateriais();
+}
