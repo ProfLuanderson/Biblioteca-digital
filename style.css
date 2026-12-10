@@ -283,6 +283,94 @@ body {
 }
 
 @media (max-width: 600px) {
+   
+/* =================================
+   MATERIAIS DAS AULAS
+================================= */
+
+.materiais-aula {
+    margin-top: 45px;
+    padding-top: 30px;
+    border-top: 1px solid var(--borda);
+}
+
+.materiais-aula h3 {
+    color: var(--azul-escuro);
+    font-size: 23px;
+    margin-bottom: 22px;
+}
+
+.material-item {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px #10243e08;
+    transition: 0.2s;
+}
+
+.material-item:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 8px 22px #10243e10;
+}
+
+.material-item h4 {
+    color: var(--azul-escuro);
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.material-item p {
+    color: var(--cinza);
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.material-item .botao {
+    display: inline-block;
+    background: var(--azul-claro);
+    color: var(--azul);
+    border: 1px solid #dbeafe;
+    padding: 10px 16px;
+    margin: 5px 7px 0 0;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.material-item .botao:hover {
+    background: var(--azul);
+    color: var(--branco);
+    border-color: var(--azul);
+    transform: translateY(-2px);
+}
+
+/* RESPONSIVIDADE DOS MATERIAIS */
+
+@media (max-width: 600px) {
+    .materiais-aula {
+        margin-top: 30px;
+        padding-top: 22px;
+    }
+
+    .materiais-aula h3 {
+        font-size: 21px;
+    }
+
+    .material-item {
+        padding: 17px;
+    }
+
+    .material-item .botao {
+        display: block;
+        width: 100%;
+        text-align: center;
+        margin: 10px 0 0;
+    }
+}
+
     .cabecalho .container {
         flex-direction: column;
         padding: 17px 0;
