@@ -1160,19 +1160,28 @@ const material = {
     return;
   }
 
+  
   // Se substituiu o PDF, remove o arquivo anterior
- if (arquivo) {
-    if (arquivo.type !== "application/pdf" &&
-        !arquivo.name.toLowerCase().endsWith(".pdf")) {
-        mensagemMaterial.textContent = "Selecione um arquivo PDF válido.";
-        return;
-    }
+  if (arquivo && caminhoAntigo) {
+    const { error: erroRemocao } = await supabaseAdmin.storage
+      .from("Biblioteca")
+      .remove([caminhoAntigo]);
 
-    if (arquivo.size > 50 * 1024 * 1024) {
-        mensagemMaterial.textContent = "O PDF deve ter no máximo 50 MB.";
-        return;
+    if (erroRemocao) {
+      console.error("Erro ao remover PDF anterior:", erroRemocao.message);
     }
-}
+  }
+
+  // Finaliza o cadastro ou atualização
+  mensagemMaterial.textContent = "Material salvo com sucesso!";
+
+  formMaterial.reset();
+  document.getElementById("materialId").value = "";
+  document.getElementById("arquivoMaterial").value = "";
+  formularioMaterial.style.display = "none";
+
+  // Atualiza imediatamente a lista de materiais
+  await carregarMateriais();
 });
 
 // Carrega os materiais cadastrados
