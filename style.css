@@ -511,3 +511,48 @@ button:hover {
         padding: 18px;
     }
 }
+
+/* =================================
+   CAMPO DE PESQUISA COM LUPA
+================================= */
+
+.pesquisa {
+    position: relative;
+}
+
+.pesquisa::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    border: 2px solid #64748b;
+    border-radius: 50%;
+    transform: translateY(-60%);
+    pointer-events: none;
+}
+
+.pesquisa::after {
+    content: "";
+    position: absolute;
+    left: 35px;
+    top: 55%;
+    width: 8px;
+    height: 2px;
+    background: #64748b;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.pesquisa input {
+    padding-left: 55px;
+}
+
+.pesquisa:focus-within::before {
+    border-color: #2563eb;
+}
+
+.pesquisa:focus-within::after {
+    background: #2563eb;
+}
