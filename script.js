@@ -35,6 +35,8 @@ if (!window.supabase) {
     let disciplinaAtual = null;
     let moduloAtual = null;
     let aulaAtual = null;
+    let modulosPesquisa = [];
+let aulasPesquisa = [];
 
     // ==========================================
     // ÁREA DE NAVEGAÇÃO
@@ -517,72 +519,174 @@ async function abrirAula(aula) {
     botaoVoltar.addEventListener("click", voltar);
 
     // ==========================================
-    // PESQUISA
-    // ==========================================
+   // ==========================================
+// PESQUISA GLOBAL
+// ==========================================
 
-    if (campoPesquisa) {
+if (campoPesquisa) {
+  campoPesquisa.addEventListener("input", () => {
+    if (disciplinaAtual) return;
 
-        campoPesquisa.addEventListener("input", () => {
+    const pesquisa = normalizarTexto(campoPesquisa.value);
 
-            if (disciplinaAtual) return;
-
-            const pesquisa = normalizarTexto(
-                campoPesquisa.value
-            );
-
-            const resultado = disciplinas.filter(disciplina => {
-
-                const nome = normalizarTexto(disciplina.nome);
-
-                const descricao = normalizarTexto(
-                    disciplina.descricao ||
-                    disciplina["descrição"]
-                );
-
-                return nome.includes(pesquisa) ||
-                    descricao.includes(pesquisa);
-
-            });
-
-            exibirDisciplinas(resultado);
-
-        });
+    // Se o campo estiver vazio, mostra novamente as disciplinas
+    if (!pesquisa) {
+      exibirDisciplinas(disciplinas);
+      return;
     }
 
+    const resultados = [];
+
+    // Pesquisa nas disciplinas
+    disciplinas.forEach(disciplina => {
+      const nome = normalizarTexto(disciplina.nome);
+      const descricao = normalizarTexto(
+        disciplina.descricao || disciplina["descrição"]
+      );
+
+      if (nome.includes(pesquisa) || descricao.includes(pesquisa)) {
+        resultados.push({
+          tipo: "Disciplina",
+          titulo: disciplina.nome,
+          descricao: disciplina.descricao || disciplina["descrição"] || "",
+          abrir: () => abrirDisciplina(disciplina)
+        });
+      }
+    });
+
+    // Pesquisa nos módulos
+    modulosPesquisa.forEach(modulo => {
+      const nome = normalizarTexto(modulo.nome);
+      const descricao = normalizarTexto(modulo.descricao);
+
+      if (nome.includes(pesquisa) || descricao.includes(pesquisa)) {
+        const disciplina = disciplinas.find(
+          d => d.id === modulo.disciplina_id
+        );
+
+        if (disciplina) {
+          resultados.push({
+            tipo: "Módulo",
+            titulo: modulo.nome,
+            descricao: modulo.descricao || "",
+            abrir: async () => {
+              await abrirDisciplina(disciplina);
+              await abrirModulo(modulo);
+            }
+          });
+        }
+      }
+    });
+
+    // Pesquisa nas aulas
+    aulasPesquisa.forEach(aula => {
+      const titulo = normalizarTexto(aula.titulo);
+      const resumo = normalizarTexto(aula.resumo);
+      const conteudo = normalizarTexto(aula.conteudo);
+
+      if (
+        titulo.includes(pesquisa) ||
+        resumo.includes(pesquisa) ||
+        conteudo.includes(pesquisa)
+      ) {
+        const modulo = modulosPesquisa.find(
+          m => m.id === aula.modulo_id
+        );
+
+        const disciplina = modulo
+          ? disciplinas.find(d => d.id === modulo.disciplina_id)
+          : null;
+
+        if (modulo && disciplina) {
+          resultados.push({
+            tipo: "Aula",
+            titulo: aula.titulo,
+            descricao: aula.resumo || "",
+            abrir: async () => {
+              await abrirDisciplina(disciplina);
+              await abrirModulo(modulo);
+              await abrirAula(aula);
+            }
+          });
+        }
+      }
+    });
+
+    // Exibe os resultados encontrados
+    listaDisciplinas.innerHTML = "";
+
+    if (resultados.length === 0) {
+      listaDisciplinas.textContent = "Nenhum resultado encontrado.";
+      return;
+    }
+
+    resultados.forEach(resultado => {
+      const cartao = criarCartao(
+        resultado.tipo,
+        resultado.titulo,
+        resultado.descricao
+      );
+
+      cartao.addEventListener("click", resultado.abrir);
+      listaDisciplinas.appendChild(cartao);
+    });
+  });
+}
     // ==========================================
     // CARREGAMENTO INICIAL
     // ==========================================
 
-    async function carregarDisciplinas() {
+   async function carregarDisciplinas() {
+  listaDisciplinas.textContent = "Carregando disciplinas...";
 
-        listaDisciplinas.textContent =
-            "Carregando disciplinas...";
+  try {
+    // Carrega as disciplinas publicadas
+    const { data: dadosDisciplinas, error: erroDisciplinas } =
+      await supabaseClient
+        .from("disciplinas")
+        .select("*")
+        .eq("publicada", true)
+        .order("ordem", { ascending: true });
 
-        try {
+    if (erroDisciplinas) throw erroDisciplinas;
 
-            const { data, error } = await supabaseClient
-                .from("disciplinas")
-                .select("*")
-                .eq("publicada", true)
-                .order("ordem", { ascending: true });
+    disciplinas = dadosDisciplinas || [];
 
-            if (error) throw error;
+    // Carrega os módulos publicados
+    const { data: dadosModulos, error: erroModulos } =
+      await supabaseClient
+        .from("modulos")
+        .select("*")
+        .eq("publicado", true);
 
-            disciplinas = data || [];
+    if (erroModulos) throw erroModulos;
 
-            exibirDisciplinas(disciplinas);
+    modulosPesquisa = dadosModulos || [];
 
-            console.log("Disciplinas carregadas:", disciplinas);
+    // Carrega as aulas publicadas
+    const { data: dadosAulas, error: erroAulas } =
+      await supabaseClient
+        .from("aulas")
+        .select("*")
+        .eq("publicado", true);
 
-        } catch (erro) {
+    if (erroAulas) throw erroAulas;
 
-            console.error("Erro ao carregar disciplinas:", erro);
+    aulasPesquisa = dadosAulas || [];
 
-            listaDisciplinas.textContent =
-                "Não foi possível carregar as disciplinas.";
+    // Exibe as disciplinas na página inicial
+    exibirDisciplinas(disciplinas);
 
-        }
-    }
+    console.log("Disciplinas carregadas:", disciplinas);
+    console.log("Módulos carregados para pesquisa:", modulosPesquisa);
+    console.log("Aulas carregadas para pesquisa:", aulasPesquisa);
+
+  } catch (erro) {
+    console.error("Erro ao carregar conteúdos para pesquisa:", erro);
+    listaDisciplinas.textContent =
+      "Não foi possível carregar os conteúdos. Tente novamente.";
+  }
+}
 
     carregarDisciplinas();
 
