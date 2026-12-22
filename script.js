@@ -554,10 +554,10 @@ if (campoPesquisa) {
       }
     });
 
-    // Pesquisa nos módulos
-    modulosPesquisa.forEach(modulo => {
-      const nome = normalizarTexto(modulo.nome);
-      const descricao = normalizarTexto(modulo.descricao);
+   // Pesquisa nos módulos
+modulosPesquisa.forEach(modulo => {
+  const nome = normalizarTexto(modulo.titulo);
+  const descricao = normalizarTexto(modulo.descricao);
 
       if (nome.includes(pesquisa) || descricao.includes(pesquisa)) {
         const disciplina = disciplinas.find(
@@ -567,7 +567,7 @@ if (campoPesquisa) {
         if (disciplina) {
           resultados.push({
             tipo: "Módulo",
-            titulo: modulo.nome,
+            titulo: modulo.titulo,
             descricao: modulo.descricao || "",
             abrir: async () => {
               await abrirDisciplina(disciplina);
