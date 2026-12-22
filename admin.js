@@ -596,8 +596,15 @@ async function carregarModulos() {
     nomesDisciplinas[disciplina.id] = disciplina.nome;
   });
 
-  listaModulosAdmin.innerHTML = modulos.map((modulo) => `
+ listaModulosAdmin.innerHTML = modulos.map((modulo) => `
     <div class="admin-item">
+      ${modulo.imagem_url ? `
+        <img
+          src="${escaparHTML(modulo.imagem_url)}"
+          alt="${escaparHTML(modulo.titulo)}"
+          style="width:120px;height:85px;object-fit:cover;border-radius:10px;margin-bottom:10px;"
+        >
+      ` : ""}
       <div>
         <h3>${escaparHTML(modulo.titulo)}</h3>
         <p>Disciplina: ${escaparHTML(
