@@ -621,11 +621,23 @@ modulosPesquisa.forEach(modulo => {
     }
 
     resultados.forEach(resultado => {
-      const cartao = criarCartao(
-        resultado.tipo,
-        resultado.titulo,
-        resultado.descricao
-      );
+     const cartao = criarCartao(
+    "📚",
+    modulo.titulo,
+    modulo.descricao ||
+    "Clique para visualizar as aulas deste módulo."
+);
+
+// Imagem de capa do módulo
+if (modulo.imagem_url) {
+    const imagem = document.createElement("img");
+
+    imagem.src = modulo.imagem_url;
+    imagem.alt = modulo.titulo;
+    imagem.className = "imagem-modulo";
+
+    cartao.prepend(imagem);
+}
 
       cartao.addEventListener("click", resultado.abrir);
       listaDisciplinas.appendChild(cartao);
