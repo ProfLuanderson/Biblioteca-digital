@@ -565,7 +565,7 @@ async function carregarModulos() {
 
   const { data: modulos, error } = await supabaseAdmin
     .from("modulos")
-    .select("id, disciplina_id, titulo, descricao, ordem, publicado")
+    .select("id, disciplina_id, titulo, descricao, imagem_url, ordem, publicado")
     .order("ordem", { ascending: true });
 
   if (error) {
