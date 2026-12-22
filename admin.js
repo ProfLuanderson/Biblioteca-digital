@@ -666,7 +666,19 @@ formModulo.addEventListener("submit", async (event) => {
   const descricao = document.getElementById("descricaoModulo").value.trim();
   const ordem = Number(document.getElementById("ordemModulo").value) || 0;
   const publicado = document.getElementById("publicadoModulo").checked;
+const arquivo = document.getElementById("imagemModulo").files[0];
 
+if (arquivo) {
+  if (!arquivo.type.startsWith("image/")) {
+    mensagemModulo.textContent = "Selecione um arquivo de imagem válido.";
+    return;
+  }
+
+  if (arquivo.size > 5 * 1024 * 1024) {
+    mensagemModulo.textContent = "A imagem deve ter no máximo 5 MB.";
+    return;
+  }
+}
   const modulo = {
     disciplina_id,
     titulo,
@@ -674,7 +686,30 @@ formModulo.addEventListener("submit", async (event) => {
     ordem,
     publicado
   };
+if (arquivo) {
+  mensagemModulo.textContent = "Enviando imagem...";
 
+  const extensao = arquivo.name.split(".").pop().toLowerCase();
+  const caminho = `${crypto.randomUUID()}.${extensao}`;
+
+  const { error: erroUpload } = await supabaseAdmin
+    .storage
+    .from("capas")
+    .upload(caminho, arquivo, { upsert: false });
+
+  if (erroUpload) {
+    mensagemModulo.textContent =
+      "Erro ao enviar imagem: " + erroUpload.message;
+    return;
+  }
+
+  const { data: imagemPublica } = supabaseAdmin
+    .storage
+    .from("capas")
+    .getPublicUrl(caminho);
+
+  modulo.imagem_url = imagemPublica.publicUrl;
+}
   let resultado;
 
   if (id) {
