@@ -741,7 +741,14 @@ async function editarModulo(id) {
   document.getElementById("descricaoModulo").value = data.descricao || "";
   document.getElementById("ordemModulo").value = data.ordem ?? 0;
   document.getElementById("publicadoModulo").checked = data.publicado;
+document.getElementById("imagemModulo").value = "";
 
+document.getElementById("previewImagemModulo").innerHTML =
+  data.imagem_url
+    ? `<img src="${escaparHTML(data.imagem_url)}"
+        alt="Capa atual"
+        style="width:150px;border-radius:8px;">`
+    : "";
   document.getElementById("tituloFormularioModulo").textContent =
     "Editar módulo";
 
