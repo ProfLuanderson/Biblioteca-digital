@@ -313,48 +313,70 @@ if (urlImagem) {
     }
 
 
-    // ==========================================
-    // ETAPA 3 - AULAS
-    // ==========================================
+  
+// ==========================================
+// ETAPA 3 - AULAS
+// ==========================================
 
-    function exibirAulas(lista) {
+function exibirAulas(lista) {
 
-        listaDisciplinas.replaceChildren();
+    listaDisciplinas.replaceChildren();
 
-        if (lista.length === 0) {
+    if (lista.length === 0) {
 
-            listaDisciplinas.textContent =
-                "Ainda não existem aulas publicadas neste módulo.";
+        listaDisciplinas.textContent =
+            "Ainda não existem aulas publicadas neste módulo.";
 
-            return;
-        }
+        return;
+    }
 
-        lista.forEach(aula => {
+    lista.forEach(aula => {
 
-            const cartao = criarCartao(
-                "📖",
-                aula.titulo,
-                aula.resumo || "Clique para ler esta aula."
-            );
+        const cartao = criarCartao(
+            "📖",
+            aula.titulo,
+            aula.resumo || "Clique para ler esta aula."
+        );
 
-            cartao.classList.add("cartao-livro");
+        cartao.classList.add("cartao-livro");
 
-            const icone = cartao.querySelector(".icone-disciplina");
+        const icone = cartao.querySelector(".icone-disciplina");
 
+        // Adiciona a imagem de capa da aula
+        if (aula.capa_url) {
+
+            const imagem = document.createElement("img");
+
+            imagem.src = aula.capa_url;
+            imagem.alt = aula.titulo;
+            imagem.className = "imagem-capa-livro";
+            imagem.loading = "lazy";
+
+            imagem.onerror = () => imagem.remove();
+
+            cartao.prepend(imagem);
+
+            // Esconde o emoji quando existe imagem
             if (icone) {
-                icone.textContent = "📖";
+                icone.style.display = "none";
             }
 
-            cartao.style.cursor = "pointer";
+        } else if (icone) {
 
-            cartao.addEventListener("click", () => {
-                abrirAula(aula);
-            });
+            icone.textContent = "📖";
 
-            listaDisciplinas.appendChild(cartao);
+        }
 
+        cartao.style.cursor = "pointer";
+
+        cartao.addEventListener("click", () => {
+            abrirAula(aula);
         });
-    }
+
+        listaDisciplinas.appendChild(cartao);
+
+    });
+}
 
     // ==========================================
     // ETAPA 4 - LEITURA DA AULA
