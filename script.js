@@ -714,23 +714,32 @@ if (disciplina.imagem_url) {
             }
 
            
+
+// Exibe os resultados encontrados
+listaDisciplinas.replaceChildren();
+
+if (resultados.length === 0) {
+    listaDisciplinas.textContent = "Nenhum resultado encontrado.";
+    return;
+}
+
 resultados.forEach(resultado => {
-    const item = document.createElement("article");
 
-    // Reutiliza o visual dos cartões do site
-    item.className = "cartao-disciplina resultado-pesquisa";
+    // Cria o cartão usando o mesmo padrão visual do site
+    const item = criarCartao(
+        "🔎",
+        resultado.titulo,
+        resultado.descricao || "Clique para acessar este conteúdo."
+    );
 
+    // Identificação do tipo de conteúdo
     const tipo = document.createElement("small");
     tipo.className = "tipo-resultado";
     tipo.textContent = resultado.tipo;
 
-    const titulo = document.createElement("h3");
-    titulo.textContent = resultado.titulo;
-
-    const descricao = document.createElement("p");
-    descricao.textContent = resultado.descricao || "Clique para acessar este conteúdo.";
-
-    item.append(tipo, titulo, descricao);
+    // Insere a identificação antes do título
+    const titulo = item.querySelector("h3");
+    item.insertBefore(tipo, titulo);
 
     item.style.cursor = "pointer";
 
@@ -740,6 +749,7 @@ resultados.forEach(resultado => {
 
     listaDisciplinas.appendChild(item);
 });
+
 
     // ==========================================
     // CARREGAMENTO INICIAL
