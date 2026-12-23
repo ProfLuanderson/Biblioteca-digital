@@ -378,6 +378,7 @@ function exibirAulas(lista) {
     });
 }
 
+    
     // ==========================================
     // ETAPA 4 - LEITURA DA AULA
     // ==========================================
@@ -439,7 +440,7 @@ function exibirAulas(lista) {
 
             const { data: materiais, error } = await supabaseClient
                 .from("materiais")
-                .select("id, titulo, descricao, caminho_arquivo, permitir_download")
+                .select("id, titulo, descricao, caminho_arquivo, caminho_capa, permitir_download")
                 .eq("aula_id", aula.id)
                 .eq("publicado", true)
                 .order("ordem", { ascending: true });
@@ -473,6 +474,26 @@ function exibirAulas(lista) {
 
                 const item = document.createElement("div");
                 item.className = "material-item";
+
+                // Exibe a capa gerada a partir do PDF
+                if (material.caminho_capa) {
+
+                    const { data: capaPublica } = supabaseClient
+                        .storage
+                        .from("capas")
+                        .getPublicUrl(material.caminho_capa);
+
+                    const imagemCapa = document.createElement("img");
+
+                    imagemCapa.src = capaPublica.publicUrl;
+                    imagemCapa.alt = "Capa do material: " + material.titulo;
+                    imagemCapa.className = "imagem-capa-material";
+                    imagemCapa.loading = "lazy";
+
+                    imagemCapa.onerror = () => imagemCapa.remove();
+
+                    item.appendChild(imagemCapa);
+                }
 
                 const nome = document.createElement("h4");
                 nome.textContent = material.titulo;
