@@ -703,35 +703,44 @@ if (disciplina.imagem_url) {
                 }
             });
 
+          
             // Exibe os resultados encontrados
             listaDisciplinas.replaceChildren();
 
             if (resultados.length === 0) {
-
                 listaDisciplinas.textContent =
                     "Nenhum resultado encontrado.";
-
                 return;
             }
 
-           resultados.forEach(resultado => {
-    const item = document.createElement("div");
+            resultados.forEach(resultado => {
+                const item = document.createElement("div");
 
-    item.className = "resultado-pesquisa";
+                item.className = "resultado-pesquisa";
 
-    item.innerHTML = `
-        <strong>${resultado.titulo}</strong>
-        <p>${resultado.descricao || ""}</p>
-    `;
+                const titulo = document.createElement("strong");
+                titulo.textContent = resultado.titulo;
 
-    item.addEventListener("click", () => {
-        if (typeof resultado.abrir === "function") {
-            resultado.abrir();
-        }
-    });
+                const descricao = document.createElement("p");
+                descricao.textContent = resultado.descricao || "";
 
-    resultadosPesquisa.appendChild(item);
-});
+                const tipo = document.createElement("small");
+                tipo.textContent = resultado.tipo;
+
+                item.append(tipo, titulo, descricao);
+
+                item.style.cursor = "pointer";
+
+                item.addEventListener("click", () => {
+                    resultado.abrir();
+                });
+
+                listaDisciplinas.appendChild(item);
+            });
+
+        }); // Fecha o evento de pesquisa
+
+    } // Fecha o if (campoPesquisa)
 
     // ==========================================
     // CARREGAMENTO INICIAL
@@ -743,7 +752,6 @@ if (disciplina.imagem_url) {
 
         try {
 
-            // Carrega as disciplinas publicadas
             const {
                 data: dadosDisciplinas,
                 error: erroDisciplinas
@@ -757,7 +765,6 @@ if (disciplina.imagem_url) {
 
             disciplinas = dadosDisciplinas || [];
 
-            // Carrega os módulos publicados
             const {
                 data: dadosModulos,
                 error: erroModulos
@@ -770,7 +777,6 @@ if (disciplina.imagem_url) {
 
             modulosPesquisa = dadosModulos || [];
 
-            // Carrega as aulas publicadas
             const {
                 data: dadosAulas,
                 error: erroAulas
@@ -783,7 +789,6 @@ if (disciplina.imagem_url) {
 
             aulasPesquisa = dadosAulas || [];
 
-            // Exibe as disciplinas na página inicial
             exibirDisciplinas(disciplinas);
 
             console.log("Disciplinas carregadas:", disciplinas);
