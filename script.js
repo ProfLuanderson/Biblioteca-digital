@@ -713,34 +713,33 @@ if (disciplina.imagem_url) {
                 return;
             }
 
-            resultados.forEach(resultado => {
-                const item = document.createElement("div");
+           
+resultados.forEach(resultado => {
+    const item = document.createElement("article");
 
-                item.className = "resultado-pesquisa";
+    // Reutiliza o visual dos cartões do site
+    item.className = "cartao-disciplina resultado-pesquisa";
 
-                const titulo = document.createElement("strong");
-                titulo.textContent = resultado.titulo;
+    const tipo = document.createElement("small");
+    tipo.className = "tipo-resultado";
+    tipo.textContent = resultado.tipo;
 
-                const descricao = document.createElement("p");
-                descricao.textContent = resultado.descricao || "";
+    const titulo = document.createElement("h3");
+    titulo.textContent = resultado.titulo;
 
-                const tipo = document.createElement("small");
-                tipo.textContent = resultado.tipo;
+    const descricao = document.createElement("p");
+    descricao.textContent = resultado.descricao || "Clique para acessar este conteúdo.";
 
-                item.append(tipo, titulo, descricao);
+    item.append(tipo, titulo, descricao);
 
-                item.style.cursor = "pointer";
+    item.style.cursor = "pointer";
 
-                item.addEventListener("click", () => {
-                    resultado.abrir();
-                });
+    item.addEventListener("click", () => {
+        resultado.abrir();
+    });
 
-                listaDisciplinas.appendChild(item);
-            });
-
-        }); // Fecha o evento de pesquisa
-
-    } // Fecha o if (campoPesquisa)
+    listaDisciplinas.appendChild(item);
+});
 
     // ==========================================
     // CARREGAMENTO INICIAL
