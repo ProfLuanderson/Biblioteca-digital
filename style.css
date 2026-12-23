@@ -885,3 +885,20 @@ button:hover {
     border-radius: 0;
     flex-shrink: 0;
 }
+
+/* ==========================================
+   CAPAS DOS MATERIAIS EM PDF
+   ========================================== */
+
+.imagem-capa-material {
+    display: block;
+    width: 180px;
+    max-width: 100%;
+    height: 240px;
+    object-fit: contain;
+    object-position: center;
+    background: #f1f5f9;
+    border-radius: 10px;
+    margin: 12px 0 18px;
+    box-shadow: 0 4px 14px rgba(16, 36, 62, 0.15);
+}
