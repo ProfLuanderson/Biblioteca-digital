@@ -704,7 +704,7 @@ if (disciplina.imagem_url) {
             });
 
           
-           
+            
             // Exibe os resultados encontrados
             listaDisciplinas.replaceChildren();
 
@@ -744,6 +744,7 @@ if (disciplina.imagem_url) {
         }); // Fecha o evento de pesquisa
 
     } // Fecha o if (campoPesquisa)
+
 
     // ==========================================
     // CARREGAMENTO INICIAL
