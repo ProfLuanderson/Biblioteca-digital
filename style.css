@@ -768,3 +768,105 @@ button:hover {
         min-width: 115px;
     }
 }
+
+/* ==========================================
+   AULAS - FORMATO DE LIVROS
+   ========================================== */
+
+#listaDisciplinas:has(.cartao-livro) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 20px;
+    justify-items: center;
+    align-items: stretch;
+}
+
+#listaDisciplinas .cartao-livro {
+    width: 100%;
+    max-width: 210px;
+    min-height: 280px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    background: #ffffff;
+    border: none;
+    border-radius: 8px 14px 14px 8px;
+    border-left: 8px solid #10243e;
+    box-shadow: 4px 6px 15px rgba(16, 36, 62, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+#listaDisciplinas .cartao-livro:hover {
+    transform: translateY(-7px) rotate(-1deg);
+    box-shadow: 7px 12px 22px rgba(16, 36, 62, 0.22);
+}
+
+/* Área ilustrada da capa */
+#listaDisciplinas .cartao-livro .icone-disciplina {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 165px;
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(145deg, #10243e, #2563eb);
+    color: #ffffff;
+    font-size: 58px;
+    border-radius: 0;
+}
+
+/* Título do livro */
+#listaDisciplinas .cartao-livro h3 {
+    margin: 16px 14px 8px;
+    color: #10243e;
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: left;
+}
+
+/* Resumo da aula */
+#listaDisciplinas .cartao-livro p {
+    display: block;
+    margin: 0 14px 16px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Tablets */
+@media (max-width: 768px) {
+    #listaDisciplinas:has(.cartao-livro) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px 14px;
+    }
+
+    #listaDisciplinas .cartao-livro {
+        max-width: 190px;
+        min-height: 260px;
+    }
+}
+
+/* Celulares */
+@media (max-width: 480px) {
+    #listaDisciplinas:has(.cartao-livro) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 12px;
+    }
+
+    #listaDisciplinas .cartao-livro {
+        max-width: 175px;
+        min-height: 245px;
+    }
+
+    #listaDisciplinas .cartao-livro .icone-disciplina {
+        min-height: 135px;
+        font-size: 48px;
+    }
+
+    #listaDisciplinas .cartao-livro h3 {
+        font-size: 14px;
+    }
+}
