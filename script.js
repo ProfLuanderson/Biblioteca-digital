@@ -702,44 +702,24 @@ if (!listaDisciplinas) {
                 return;
             }
 
-            resultados.forEach(resultado => {
+           resultados.forEach(resultado => {
+    const item = document.createElement("div");
 
-                const icone =
-                    resultado.tipo === "Aula" ? "📖" :
-                    resultado.tipo === "Disciplina" ? "📚" :
-                    "📂";
+    item.className = "resultado-pesquisa";
 
-                const cartao = criarCartao(
-                    icone,
-                    resultado.tipo + ": " + resultado.titulo,
-                    resultado.descricao ||
-                    "Clique para acessar este conteúdo."
-                );
+    item.innerHTML = `
+        <strong>${resultado.titulo}</strong>
+        <p>${resultado.descricao || ""}</p>
+    `;
 
-                cartao.style.cursor = "pointer";
+    item.addEventListener("click", () => {
+        if (typeof resultado.abrir === "function") {
+            resultado.abrir();
+        }
+    });
 
-                cartao.addEventListener("click", async () => {
-
-                    try {
-
-                        await resultado.abrir();
-
-                    } catch (erro) {
-
-                        console.error(
-                            "Erro ao abrir resultado da pesquisa:",
-                            erro
-                        );
-
-                    }
-                });
-
-                listaDisciplinas.appendChild(cartao);
-
-            });
-
-        });
-    }
+    resultadosPesquisa.appendChild(item);
+});
 
     // ==========================================
     // CARREGAMENTO INICIAL
