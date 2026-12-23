@@ -902,3 +902,81 @@ button:hover {
     margin: 12px 0 18px;
     box-shadow: 0 4px 14px rgba(16, 36, 62, 0.15);
 }
+
+/* ==========================================
+   MATERIAIS - CARTÕES LADO A LADO
+   ========================================== */
+
+.materiais-aula > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
+}
+
+.materiais-aula .material-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(16, 36, 62, 0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.materiais-aula .material-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(16, 36, 62, 0.14);
+}
+
+.materiais-aula .imagem-capa-material {
+    width: 100%;
+    max-width: 190px;
+    height: 230px;
+    object-fit: contain;
+    margin: 0 auto 14px;
+    background: #f1f5f9;
+    border-radius: 8px;
+}
+
+.materiais-aula .material-item h4 {
+    color: #10243e;
+    margin: 8px 0;
+}
+
+.materiais-aula .material-item p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.materiais-aula .material-item .botao {
+    margin-top: 8px;
+    width: 100%;
+    text-align: center;
+}
+
+/* Tablets */
+@media (max-width: 768px) {
+    .materiais-aula > div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Celulares */
+@media (max-width: 480px) {
+    .materiais-aula > div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .materiais-aula .material-item {
+        padding: 10px;
+    }
+
+    .materiais-aula .imagem-capa-material {
+        height: 165px;
+    }
+}
