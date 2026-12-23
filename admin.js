@@ -1093,6 +1093,67 @@ document.getElementById("btnCancelarMaterial").addEventListener("click", () => {
   mensagemMaterial.textContent = "";
 });
 
+// ==========================================
+// GERA CAPA AUTOMÁTICA A PARTIR DO PDF
+// ==========================================
+
+async function gerarCapaPDF(arquivo) {
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const dadosPDF = await arquivo.arrayBuffer();
+
+    const documento = await pdfjsLib.getDocument({
+        data: new Uint8Array(dadosPDF)
+    }).promise;
+
+    try {
+
+        // Captura a primeira página
+        const pagina = await documento.getPage(1);
+
+        const escala = 1.5;
+        const viewport = pagina.getViewport({ scale: escala });
+
+        const canvas = document.createElement("canvas");
+        const contexto = canvas.getContext("2d");
+
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await pagina.render({
+            canvasContext: contexto,
+            viewport: viewport
+        }).promise;
+
+        // Converte a página em imagem JPEG
+        const imagem = await new Promise((resolve, reject) => {
+
+            canvas.toBlob(blob => {
+
+                if (blob) {
+                    resolve(blob);
+                } else {
+                    reject(new Error("Não foi possível gerar a imagem da capa."));
+                }
+
+            }, "image/jpeg", 0.85);
+
+        });
+
+        canvas.width = 0;
+        canvas.height = 0;
+
+        return imagem;
+
+    } finally {
+
+        await documento.destroy();
+
+    }
+}
+
 // Salva ou atualiza um material
 formMaterial.addEventListener("submit", async (event) => {
   event.preventDefault();
