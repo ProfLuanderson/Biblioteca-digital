@@ -475,25 +475,48 @@ function exibirAulas(lista) {
                 const item = document.createElement("div");
                 item.className = "material-item";
 
-                // Exibe a capa gerada a partir do PDF
-                if (material.caminho_capa) {
+             
+// Área padronizada da capa do material
+const areaCapa = document.createElement("div");
+areaCapa.className = "capa-material";
 
-                    const { data: capaPublica } = supabaseClient
-                        .storage
-                        .from("capas")
-                        .getPublicUrl(material.caminho_capa);
+if (material.caminho_capa) {
 
-                    const imagemCapa = document.createElement("img");
+    const { data: capaPublica } = supabaseClient
+        .storage
+        .from("capas")
+        .getPublicUrl(material.caminho_capa);
 
-                    imagemCapa.src = capaPublica.publicUrl;
-                    imagemCapa.alt = "Capa do material: " + material.titulo;
-                    imagemCapa.className = "imagem-capa-material";
-                    imagemCapa.loading = "lazy";
+    const imagemCapa = document.createElement("img");
 
-                    imagemCapa.onerror = () => imagemCapa.remove();
+    imagemCapa.src = capaPublica.publicUrl;
+    imagemCapa.alt = "Capa do material: " + material.titulo;
+    imagemCapa.className = "imagem-capa-material";
+    imagemCapa.loading = "lazy";
 
-                    item.appendChild(imagemCapa);
-                }
+    imagemCapa.onerror = () => {
+        areaCapa.replaceChildren();
+
+        const aviso = document.createElement("span");
+        aviso.className = "capa-sem-imagem";
+        aviso.textContent = "Prévia indisponível";
+
+        areaCapa.appendChild(aviso);
+    };
+
+    areaCapa.appendChild(imagemCapa);
+
+} else {
+
+    const aviso = document.createElement("span");
+    aviso.className = "capa-sem-imagem";
+    aviso.textContent = "Prévia não disponível";
+
+    areaCapa.appendChild(aviso);
+}
+
+item.appendChild(areaCapa);
+
 
                 const nome = document.createElement("h4");
                 nome.textContent = material.titulo;
