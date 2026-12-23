@@ -1194,7 +1194,7 @@ const material = {
   };
 
   let caminhoAntigo = null;
-let caminhoCapaAntiga = null;
+let caminhoCapaAntigo = null;
 
   // Se estiver editando, recupera o caminho do arquivo anterior
   if (id) {
@@ -1211,7 +1211,7 @@ let caminhoCapaAntiga = null;
     }
 
     caminhoAntigo = materialAtual.caminho_arquivo;
-    caminhoCapaAntiga = materialAtual.caminho_capa;
+    caminhoCapaAntigo = materialAtual.caminho_capa;
   }
 
   // Envia um novo PDF, caso tenha sido selecionado
