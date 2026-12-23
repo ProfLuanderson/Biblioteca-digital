@@ -1199,7 +1199,7 @@ const material = {
   if (id) {
     const { data: materialAtual, error: erroAtual } = await supabaseAdmin
       .from("materiais")
-      .select("caminho_arquivo")
+      .select("caminho_arquivo, caminho_capa")
       .eq("id", id)
       .single();
 
@@ -1210,11 +1210,12 @@ const material = {
     }
 
     caminhoAntigo = materialAtual.caminho_arquivo;
+    const caminhoCapaAntigo = materialAtual.caminho_capa;
   }
 
   // Envia um novo PDF, caso tenha sido selecionado
   let novoCaminho = null;
-
+let novoCaminhoCapa = null;
   if (arquivo) {
     const nomeSeguro = arquivo.name
       .normalize("NFD")
@@ -1237,6 +1238,46 @@ const material = {
     }
 
     material.caminho_arquivo = novoCaminho;
+    
+    // Gera a capa usando a primeira página do PDF
+    try {
+
+      const imagemCapa = await gerarCapaPDF(arquivo);
+
+      novoCaminhoCapa =
+        `${aula_id}/${crypto.randomUUID()}-capa.jpg`;
+
+      const { error: erroCapa } = await supabaseAdmin.storage
+        .from("capas")
+        .upload(novoCaminhoCapa, imagemCapa, {
+          contentType: "image/jpeg",
+          upsert: false
+        });
+
+      if (erroCapa) {
+        await supabaseAdmin.storage
+          .from("Biblioteca")
+          .remove([novoCaminho]);
+
+        mensagemMaterial.textContent =
+          "Erro ao enviar capa: " + erroCapa.message;
+        return;
+      }
+
+      material.caminho_capa = novoCaminhoCapa;
+
+    } catch (erro) {
+
+      await supabaseAdmin.storage
+        .from("Biblioteca")
+        .remove([novoCaminho]);
+
+      mensagemMaterial.textContent =
+        "Erro ao gerar capa do PDF: " + erro.message;
+      return;
+
+    }
+
   }
 
   let resultado;
@@ -1263,8 +1304,13 @@ const material = {
       await supabaseAdmin.storage
         .from("Biblioteca")
         .remove([novoCaminho]);
+    
     }
-
+if (novoCaminhoCapa) {
+  await supabaseAdmin.storage
+    .from("capas")
+    .remove([novoCaminhoCapa]);
+}
     mensagemMaterial.textContent =
       "Erro ao salvar material: " + resultado.error.message;
     return;
@@ -1281,7 +1327,19 @@ const material = {
       console.error("Erro ao remover PDF anterior:", erroRemocao.message);
     }
   }
+// Remove a capa anterior após a substituição
+if (arquivo && caminhoCapaAntigo) {
+  const { error: erroCapaAntiga } = await supabaseAdmin.storage
+    .from("capas")
+    .remove([caminhoCapaAntigo]);
 
+  if (erroCapaAntiga) {
+    console.error(
+      "Erro ao remover capa anterior:",
+      erroCapaAntiga.message
+    );
+  }
+}
   // Finaliza o cadastro ou atualização
   mensagemMaterial.textContent = "Material salvo com sucesso!";
 
