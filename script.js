@@ -704,6 +704,7 @@ if (disciplina.imagem_url) {
             });
 
           
+           
             // Exibe os resultados encontrados
             listaDisciplinas.replaceChildren();
 
@@ -713,43 +714,36 @@ if (disciplina.imagem_url) {
                 return;
             }
 
-           
+            resultados.forEach(resultado => {
 
-// Exibe os resultados encontrados
-listaDisciplinas.replaceChildren();
+                const item = criarCartao(
+                    "🔎",
+                    resultado.titulo,
+                    resultado.descricao ||
+                    "Clique para acessar este conteúdo."
+                );
 
-if (resultados.length === 0) {
-    listaDisciplinas.textContent = "Nenhum resultado encontrado.";
-    return;
-}
+                item.classList.add("resultado-pesquisa");
 
-resultados.forEach(resultado => {
+                const tipo = document.createElement("small");
+                tipo.className = "tipo-resultado";
+                tipo.textContent = resultado.tipo;
 
-    // Cria o cartão usando o mesmo padrão visual do site
-    const item = criarCartao(
-        "🔎",
-        resultado.titulo,
-        resultado.descricao || "Clique para acessar este conteúdo."
-    );
+                const titulo = item.querySelector("h3");
+                item.insertBefore(tipo, titulo);
 
-    // Identificação do tipo de conteúdo
-    const tipo = document.createElement("small");
-    tipo.className = "tipo-resultado";
-    tipo.textContent = resultado.tipo;
+                item.style.cursor = "pointer";
 
-    // Insere a identificação antes do título
-    const titulo = item.querySelector("h3");
-    item.insertBefore(tipo, titulo);
+                item.addEventListener("click", () => {
+                    resultado.abrir();
+                });
 
-    item.style.cursor = "pointer";
+                listaDisciplinas.appendChild(item);
+            });
 
-    item.addEventListener("click", () => {
-        resultado.abrir();
-    });
+        }); // Fecha o evento de pesquisa
 
-    listaDisciplinas.appendChild(item);
-});
-
+    } // Fecha o if (campoPesquisa)
 
     // ==========================================
     // CARREGAMENTO INICIAL
