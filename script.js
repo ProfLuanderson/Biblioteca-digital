@@ -153,7 +153,19 @@ if (!listaDisciplinas) {
                 disciplina["descrição"] ||
                 "Explore os módulos e materiais desta disciplina."
             );
+// Imagem de capa da disciplina
+if (disciplina.imagem_url) {
+    const imagem = document.createElement("img");
 
+    imagem.src = disciplina.imagem_url;
+    imagem.alt = disciplina.nome;
+    imagem.className = "imagem-disciplina";
+    imagem.loading = "lazy";
+
+    imagem.onerror = () => imagem.remove();
+
+    cartao.prepend(imagem);
+}
             cartao.style.cursor = "pointer";
 
             cartao.addEventListener("click", () => {
