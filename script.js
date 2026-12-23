@@ -312,6 +312,7 @@ if (urlImagem) {
         }
     }
 
+
     // ==========================================
     // ETAPA 3 - AULAS
     // ==========================================
@@ -335,6 +336,14 @@ if (urlImagem) {
                 aula.titulo,
                 aula.resumo || "Clique para ler esta aula."
             );
+
+            cartao.classList.add("cartao-livro");
+
+            const icone = cartao.querySelector(".icone-disciplina");
+
+            if (icone) {
+                icone.textContent = "📖";
+            }
 
             cartao.style.cursor = "pointer";
 
