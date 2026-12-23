@@ -586,3 +586,24 @@ button:hover {
 .cartao-disciplina:hover .imagem-disciplina {
     transform: scale(1.02);
 }
+/* Identificação dos resultados da pesquisa */
+.tipo-resultado {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Cartões dos resultados */
+.resultado-pesquisa {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.resultado-pesquisa:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(16, 36, 62, 0.12);
+}
