@@ -916,3 +916,21 @@ button:hover {
         padding: 9px 4px;
     }
 }
+/* Ajuste das capas dos materiais no computador */
+@media (min-width: 769px) {
+    .materiais-aula .capa-material {
+        width: 100%;
+        height: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .materiais-aula .imagem-capa-material {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center;
+    }
+}
