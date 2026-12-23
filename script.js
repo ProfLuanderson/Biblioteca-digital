@@ -154,10 +154,13 @@ if (!listaDisciplinas) {
                 "Explore os módulos e materiais desta disciplina."
             );
 // Imagem de capa da disciplina
-if (disciplina.imagem_url) {
+const urlImagem =
+    disciplina.url_da_imagem || disciplina.imagem_url;
+
+if (urlImagem) {
     const imagem = document.createElement("img");
 
-    imagem.src = disciplina.imagem_url;
+    imagem.src = urlImagem;
     imagem.alt = disciplina.nome;
     imagem.className = "imagem-disciplina";
     imagem.loading = "lazy";
