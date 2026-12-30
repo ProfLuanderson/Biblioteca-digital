@@ -516,6 +516,11 @@ if (material.caminho_capa) {
     areaCapa.appendChild(aviso);
 }
 
+const seloPdf = document.createElement("span");
+seloPdf.className = "selo-pdf";
+seloPdf.textContent = "PDF";
+areaCapa.appendChild(seloPdf);
+
 item.appendChild(areaCapa);
 
 
@@ -532,15 +537,20 @@ item.appendChild(areaCapa);
                     item.appendChild(descricao);
                 }
 
+                // Ações do material, agrupadas com hierarquia visual
+                const acoes = document.createElement("div");
+                acoes.className = "material-acoes";
+                item.appendChild(acoes);
+
                 // Botão para visualizar
                 const visualizar = document.createElement("a");
                 visualizar.href = urlVisualizacao;
                 visualizar.target = "_blank";
                 visualizar.rel = "noopener noreferrer";
-                visualizar.textContent = "Visualizar PDF";
+                visualizar.textContent = "Visualizar";
                 visualizar.className = "botao";
 
-                item.appendChild(visualizar);
+                acoes.appendChild(visualizar);
 
                 // Botão para copiar link
                 const copiar = document.createElement("button");
@@ -562,7 +572,7 @@ item.appendChild(areaCapa);
                     }
                 });
 
-                item.appendChild(copiar);
+                acoes.appendChild(copiar);
 
                 // Botão de download, somente se permitido
                 if (material.permitir_download) {
@@ -583,11 +593,11 @@ item.appendChild(areaCapa);
                         const baixar = document.createElement("a");
 
                         baixar.href = arquivoDownload.signedUrl;
-                        baixar.textContent = "Baixar PDF";
-                        baixar.className = "botao";
+                        baixar.textContent = "↓ Baixar PDF";
+                        baixar.className = "botao botao-primario";
                         baixar.setAttribute("download", "");
 
-                        item.appendChild(baixar);
+                        acoes.prepend(baixar);
                     }
                 }
 
