@@ -1246,61 +1246,76 @@ document.getElementById("btnCancelarMaterial").addEventListener("click", () => {
 // GERA CAPA AUTOMÁTICA A PARTIR DO PDF
 // ==========================================
 
+
 async function gerarCapaPDF(arquivo) {
 
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    const dadosPDF = await arquivo.arrayBuffer();
+  const dadosPDF = await arquivo.arrayBuffer();
 
-    const documento = await pdfjsLib.getDocument({
-        data: new Uint8Array(dadosPDF)
+  const documento = await pdfjsLib.getDocument({
+    data: new Uint8Array(dadosPDF)
+  }).promise;
+
+  try {
+
+    const pagina = await documento.getPage(1);
+
+    // Proporção padronizada da capa: 3:4
+    const larguraCapa = 900;
+    const alturaCapa = 1200;
+
+    // Renderiza a página inteira, preservando sua proporção
+    const escala = Math.min(
+      larguraCapa / pagina.getViewport({ scale: 1 }).width,
+      alturaCapa / pagina.getViewport({ scale: 1 }).height
+    );
+
+    const viewport = pagina.getViewport({ scale: escala });
+
+    const canvas = document.createElement("canvas");
+    const contexto = canvas.getContext("2d");
+
+    canvas.width = larguraCapa;
+    canvas.height = alturaCapa;
+
+    // Fundo neutro
+    contexto.fillStyle = "#ffffff";
+    contexto.fillRect(0, 0, larguraCapa, alturaCapa);
+
+    // Centraliza a página sem cortar o conteúdo
+    const x = (larguraCapa - viewport.width) / 2;
+    const y = (alturaCapa - viewport.height) / 2;
+
+    await pagina.render({
+      canvasContext: contexto,
+      viewport: viewport,
+      transform: [1, 0, 0, 1, x, y]
     }).promise;
 
-    try {
+    const imagem = await new Promise((resolve, reject) => {
 
-        // Captura a primeira página
-        const pagina = await documento.getPage(1);
+      canvas.toBlob(blob => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error("Não foi possível gerar a imagem da capa."));
+        }
+      }, "image/jpeg", 0.90);
 
-        const escala = 1.5;
-        const viewport = pagina.getViewport({ scale: escala });
+    });
 
-        const canvas = document.createElement("canvas");
-        const contexto = canvas.getContext("2d");
+    canvas.width = 0;
+    canvas.height = 0;
 
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+    return imagem;
 
-        await pagina.render({
-            canvasContext: contexto,
-            viewport: viewport
-        }).promise;
+  } finally {
 
-        // Converte a página em imagem JPEG
-        const imagem = await new Promise((resolve, reject) => {
+    await documento.destroy();
 
-            canvas.toBlob(blob => {
-
-                if (blob) {
-                    resolve(blob);
-                } else {
-                    reject(new Error("Não foi possível gerar a imagem da capa."));
-                }
-
-            }, "image/jpeg", 0.85);
-
-        });
-
-        canvas.width = 0;
-        canvas.height = 0;
-
-        return imagem;
-
-    } finally {
-
-        await documento.destroy();
-
-    }
+  }
 }
 
 // Salva ou atualiza um material
