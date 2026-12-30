@@ -309,7 +309,9 @@ formAula.addEventListener("submit", async (event) => {
   const conteudo = document.getElementById("conteudoAula").value.trim();
   const ordem = Number(document.getElementById("ordemAula").value) || 0;
   const publicado = document.getElementById("publicadoAula").checked;
-  const arquivo = document.getElementById("imagemAula").files[0];
+  const arquivo =
+  imagensColadas.aula ||
+  document.getElementById("imagemAula").files[0];
 
   const aula = {
     modulo_id,
@@ -376,6 +378,7 @@ formAula.addEventListener("submit", async (event) => {
   formAula.reset();
   document.getElementById("aulaId").value = "";
   document.getElementById("previewImagemAula").innerHTML = "";
+  imagensColadas.aula = null;
   formularioAula.style.display = "none";
 
   await carregarAulas();
