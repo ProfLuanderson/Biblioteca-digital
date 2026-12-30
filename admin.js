@@ -57,26 +57,41 @@ const imagensColadas = {
 };
 
 function configurarColagemImagem(tipo, idPreview, idInput) {
-  const area = document.getElementById(idPreview);
+  const preview = document.getElementById(idPreview);
   const input = document.getElementById(idInput);
 
-  if (!area || !input) return;
+  if (!preview || !input) return;
 
-  area.innerHTML = `
-    <div class="area-colar-imagem"
-         tabindex="0"
-         role="button">
-      <span>📋</span>
-      <p><strong>Cole sua imagem aqui</strong></p>
-      <small>Clique nesta área e pressione Ctrl + V</small>
-    </div>
-    <div class="preview-colagem"></div>
+  // Cria uma área independente da pré-visualização
+  const zona = document.createElement("div");
+
+  zona.className = "area-colar-imagem";
+  zona.tabIndex = 0;
+  zona.setAttribute("role", "button");
+
+  zona.style.cssText = `
+    border: 2px dashed #2563eb;
+    background: #eff6ff;
+    padding: 18px;
+    margin: 12px 0;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    color: #10243e;
+    outline-offset: 3px;
   `;
 
-  const zona = area.querySelector(".area-colar-imagem");
-  const preview = area.querySelector(".preview-colagem");
+  zona.innerHTML = `
+    <strong>📋 Cole sua imagem aqui</strong>
+    <p>Clique nesta área e pressione Ctrl + V</p>
+  `;
 
-  zona.addEventListener("click", () => zona.focus());
+  // Insere a área depois do campo de arquivo
+  input.parentNode.insertBefore(zona, input.nextSibling);
+
+  zona.addEventListener("click", () => {
+    zona.focus();
+  });
 
   zona.addEventListener("paste", (event) => {
     const itens = event.clipboardData?.items;
@@ -85,39 +100,57 @@ function configurarColagemImagem(tipo, idPreview, idInput) {
 
     for (const item of itens) {
       if (item.type.startsWith("image/")) {
+        const arquivoOriginal = item.getAsFile();
+
+        if (!arquivoOriginal) continue;
+
         event.preventDefault();
 
-        const arquivo = item.getAsFile();
-
-        if (!arquivo) continue;
-
-        if (arquivo.size > 5 * 1024 * 1024) {
+        if (arquivoOriginal.size > 5 * 1024 * 1024) {
           alert("A imagem deve ter no máximo 5 MB.");
           return;
         }
 
+        const extensoes = {
+          "image/jpeg": "jpg",
+          "image/png": "png",
+          "image/webp": "webp",
+          "image/gif": "gif"
+        };
+
+        const extensao =
+          extensoes[arquivoOriginal.type] || "png";
+
         imagensColadas[tipo] = new File(
-          [arquivo],
-          `imagem-colada-${Date.now()}.png`,
-          { type: arquivo.type }
+          [arquivoOriginal],
+          `imagem-colada-${Date.now()}.${extensao}`,
+          { type: arquivoOriginal.type }
         );
 
         input.value = "";
 
-        const url = URL.createObjectURL(arquivo);
+        const url = URL.createObjectURL(arquivoOriginal);
 
         preview.replaceChildren();
 
         const imagem = document.createElement("img");
         imagem.src = url;
-        imagem.alt = "Pré-visualização da imagem colada";
-        imagem.style.cssText =
-          "display:block;max-width:200px;max-height:180px;object-fit:contain;margin:12px auto;border-radius:10px;";
+        imagem.alt = "Imagem colada";
+        imagem.style.cssText = `
+          display: block;
+          max-width: 220px;
+          max-height: 180px;
+          object-fit: contain;
+          margin: 12px auto;
+          border-radius: 10px;
+        `;
 
         preview.appendChild(imagem);
 
-        zona.querySelector("p").textContent =
-          "Imagem colada com sucesso!";
+        zona.innerHTML = `
+          <strong>✓ Imagem colada com sucesso!</strong>
+          <p>Clique aqui para colar outra imagem.</p>
+        `;
 
         return;
       }
@@ -130,6 +163,27 @@ function configurarColagemImagem(tipo, idPreview, idInput) {
     imagensColadas[tipo] = null;
   });
 }
+
+// Ativa a colagem nos três formulários
+
+configurarColagemImagem(
+  "disciplina",
+  "previewImagemDisciplina",
+  "imagemDisciplina"
+);
+
+configurarColagemImagem(
+  "modulo",
+  "previewImagemModulo",
+  "imagemModulo"
+);
+
+configurarColagemImagem(
+  "aula",
+  "previewImagemAula",
+  "imagemAula"
+);
+
 
 // Ativa a colagem nos três formulários
 configurarColagemImagem(
