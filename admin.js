@@ -60,7 +60,11 @@ function configurarColagemImagem(tipo, idPreview, idInput) {
   const preview = document.getElementById(idPreview);
   const input = document.getElementById(idInput);
 
-  if (!preview || !input) return;
+ console.log("Colagem:", tipo, {
+  previewEncontrado: !!preview,
+  inputEncontrado: !!input
+});
+if (!preview || !input) return;
 
   // Cria uma área independente da pré-visualização
   const zona = document.createElement("div");
