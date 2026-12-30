@@ -538,7 +538,9 @@ formDisciplina.addEventListener("submit", async (event) => {
   const descricao = document.getElementById("descricaoDisciplina").value.trim();
   const ordem = Number(document.getElementById("ordemDisciplina").value) || 0;
   const publicada = document.getElementById("publicadaDisciplina").checked;
-  const arquivo = document.getElementById("imagemDisciplina").files[0];
+  const arquivo =
+  imagensColadas.disciplina ||
+  document.getElementById("imagemDisciplina").files[0];
 
   let urlImagem = null;
 
@@ -608,6 +610,7 @@ formDisciplina.addEventListener("submit", async (event) => {
   formDisciplina.reset();
   document.getElementById("disciplinaId").value = "";
   document.getElementById("previewImagemDisciplina").innerHTML = "";
+  imagensColadas.disciplina = null;
   formularioDisciplina.style.display = "none";
 
   await carregarDisciplinas();
@@ -739,7 +742,7 @@ async function carregarModulos() {
 // Prepara o formulário para cadastrar um novo módulo
 btnNovoModulo.addEventListener("click", async () => {
   formModulo.reset();
-
+imagensColadas.modulo = null;
   document.getElementById("moduloId").value = "";
   document.getElementById("ordemModulo").value = "0";
   document.getElementById("publicadoModulo").checked = true;
@@ -772,7 +775,9 @@ formModulo.addEventListener("submit", async (event) => {
   const descricao = document.getElementById("descricaoModulo").value.trim();
   const ordem = Number(document.getElementById("ordemModulo").value) || 0;
   const publicado = document.getElementById("publicadoModulo").checked;
-const arquivo = document.getElementById("imagemModulo").files[0];
+const arquivo =
+  imagensColadas.modulo ||
+  document.getElementById("imagemModulo").files[0];
 
 if (arquivo) {
   if (!arquivo.type.startsWith("image/")) {
