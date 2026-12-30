@@ -775,7 +775,7 @@ formModulo.addEventListener("submit", async (event) => {
   const descricao = document.getElementById("descricaoModulo").value.trim();
   const ordem = Number(document.getElementById("ordemModulo").value) || 0;
   const publicado = document.getElementById("publicadoModulo").checked;
-const arquivo =
+  const arquivo =
   imagensColadas.modulo ||
   document.getElementById("imagemModulo").files[0];
 
