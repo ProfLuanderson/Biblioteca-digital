@@ -53,8 +53,9 @@ if (!listaDisciplinas) {
     navegacao.style.display = "none";
 
     const botaoVoltar = document.createElement("button");
-    botaoVoltar.type = "button";
-    botaoVoltar.textContent = "← Voltar às disciplinas";
+botaoVoltar.type = "button";
+botaoVoltar.className = "botao-voltar";
+botaoVoltar.textContent = "← Voltar às disciplinas";
 
     const tituloNavegacao = document.createElement("h2");
     const descricaoNavegacao = document.createElement("p");
