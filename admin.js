@@ -87,8 +87,7 @@ function configurarColagemImagem(tipo, idPreview, idInput) {
   `;
 
   // Insere a área depois do campo de arquivo
-  input.parentNode.insertBefore(zona, input.nextSibling);
-
+ preview.insertAdjacentElement("beforebegin", zona);
   zona.addEventListener("click", () => {
     zona.focus();
   });
@@ -184,25 +183,6 @@ configurarColagemImagem(
   "imagemAula"
 );
 
-
-// Ativa a colagem nos três formulários
-configurarColagemImagem(
-  "disciplina",
-  "previewImagemDisciplina",
-  "imagemDisciplina"
-);
-
-configurarColagemImagem(
-  "modulo",
-  "previewImagemModulo",
-  "imagemModulo"
-);
-
-configurarColagemImagem(
-  "aula",
-  "previewImagemAula",
-  "imagemAula"
-);
 // Verifica se o usuário é administrador
 function verificarAdministrador(user) {
   return user?.app_metadata?.role === "admin";
