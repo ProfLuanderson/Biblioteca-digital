@@ -46,6 +46,109 @@ const formularioAula = document.getElementById("formularioAula");
 const formAula = document.getElementById("formAula");
 const listaAulasAdmin = document.getElementById("listaAulasAdmin");
 const mensagemAula = document.getElementById("mensagemAula");
+// ==========================================
+// COLAGEM DE IMAGENS COM CTRL + V
+// ==========================================
+
+const imagensColadas = {
+  disciplina: null,
+  modulo: null,
+  aula: null
+};
+
+function configurarColagemImagem(tipo, idPreview, idInput) {
+  const area = document.getElementById(idPreview);
+  const input = document.getElementById(idInput);
+
+  if (!area || !input) return;
+
+  area.innerHTML = `
+    <div class="area-colar-imagem"
+         tabindex="0"
+         role="button">
+      <span>📋</span>
+      <p><strong>Cole sua imagem aqui</strong></p>
+      <small>Clique nesta área e pressione Ctrl + V</small>
+    </div>
+    <div class="preview-colagem"></div>
+  `;
+
+  const zona = area.querySelector(".area-colar-imagem");
+  const preview = area.querySelector(".preview-colagem");
+
+  zona.addEventListener("click", () => zona.focus());
+
+  zona.addEventListener("paste", (event) => {
+    const itens = event.clipboardData?.items;
+
+    if (!itens) return;
+
+    for (const item of itens) {
+      if (item.type.startsWith("image/")) {
+        event.preventDefault();
+
+        const arquivo = item.getAsFile();
+
+        if (!arquivo) continue;
+
+        if (arquivo.size > 5 * 1024 * 1024) {
+          alert("A imagem deve ter no máximo 5 MB.");
+          return;
+        }
+
+        imagensColadas[tipo] = new File(
+          [arquivo],
+          `imagem-colada-${Date.now()}.png`,
+          { type: arquivo.type }
+        );
+
+        input.value = "";
+
+        const url = URL.createObjectURL(arquivo);
+
+        preview.replaceChildren();
+
+        const imagem = document.createElement("img");
+        imagem.src = url;
+        imagem.alt = "Pré-visualização da imagem colada";
+        imagem.style.cssText =
+          "display:block;max-width:200px;max-height:180px;object-fit:contain;margin:12px auto;border-radius:10px;";
+
+        preview.appendChild(imagem);
+
+        zona.querySelector("p").textContent =
+          "Imagem colada com sucesso!";
+
+        return;
+      }
+    }
+
+    alert("Não foi encontrada uma imagem na área de transferência.");
+  });
+
+  input.addEventListener("change", () => {
+    imagensColadas[tipo] = null;
+  });
+}
+
+// Ativa a colagem nos três formulários
+configurarColagemImagem(
+  "disciplina",
+  "previewImagemDisciplina",
+  "imagemDisciplina"
+);
+
+configurarColagemImagem(
+  "modulo",
+  "previewImagemModulo",
+  "imagemModulo"
+);
+
+configurarColagemImagem(
+  "aula",
+  "previewImagemAula",
+  "imagemAula"
+);
 // Verifica se o usuário é administrador
 function verificarAdministrador(user) {
   return user?.app_metadata?.role === "admin";
